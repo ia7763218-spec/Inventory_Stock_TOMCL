@@ -44,11 +44,7 @@
     margin: 18px 0 8px;
     font-size: 16px;
   }
-  .top-actions {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
+  .top-actions { display: flex; gap: 6px; flex-wrap: wrap; }
   .card {
     background: var(--card);
     border-radius: 10px;
@@ -56,52 +52,7 @@
     box-shadow: 0 2px 6px rgba(0,0,0,0.06);
     margin-bottom: 14px;
   }
-  .card.editing {
-    border: 2px solid var(--edit);
-    background: #f5f9ff;
-  }
-  .user-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-    background: #e6f4ec;
-    border: 1px solid #b7dfc8;
-    color: var(--primary-dark);
-    border-radius: 10px;
-    padding: 9px 12px;
-    margin-bottom: 12px;
-    font-size: 13px;
-  }
-  .auth-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(15, 23, 42, 0.72);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    z-index: 999;
-  }
-  .auth-card {
-    width: 100%;
-    max-width: 420px;
-    background: #fff;
-    border-radius: 14px;
-    padding: 20px;
-    box-shadow: 0 12px 32px rgba(0,0,0,0.22);
-  }
-  .auth-card h3 {
-    margin: 0 0 6px;
-    font-size: 19px;
-  }
-  .auth-note {
-    font-size: 12px;
-    color: var(--muted);
-    margin-bottom: 10px;
-    line-height: 1.45;
-  }
+  .card.editing { border: 2px solid var(--edit); background: #f5f9ff; }
   .drive-bar {
     background: #eef6ff;
     border: 1px solid #bcd8f7;
@@ -110,217 +61,69 @@
     margin-bottom: 14px;
     font-size: 13px;
   }
-  .drive-bar.is-offline {
-    background: #fff4e5;
-    border-color: #ffcc80;
-  }
+  .drive-bar.is-offline { background: #fff4e5; border-color: #ffcc80; }
   .drive-bar-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 8px;
-    cursor: pointer;
     font-weight: 600;
     color: #0d47a1;
   }
-  .drive-bar.is-offline .drive-bar-header {
-    color: #e65100;
-  }
+  .drive-bar.is-offline .drive-bar-header { color: #e65100; }
   .drive-toggle-btn {
-    width: auto;
-    margin: 0;
-    padding: 5px 10px;
-    font-size: 12px;
-    background: #1565c0;
-    color: #fff;
-    border-radius: 6px;
-    white-space: nowrap;
+    width: auto; margin: 0; padding: 5px 10px; font-size: 12px;
+    background: #1565c0; color: #fff; border-radius: 6px; white-space: nowrap;
   }
-  .drive-settings {
-    margin-top: 8px;
-    padding-top: 8px;
-    border-top: 1px solid #bcd8f7;
-  }
-  label {
-    display: block;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--muted);
-    margin-top: 8px;
-    margin-bottom: 2px;
-  }
+  .drive-settings { margin-top: 8px; padding-top: 8px; border-top: 1px solid #bcd8f7; }
+  label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-top: 8px; margin-bottom: 2px; }
   input, select, button {
-    width: 100%;
-    padding: 11px 12px;
-    margin: 4px 0;
-    font-size: 15px;
-    border-radius: 8px;
-    border: 1px solid var(--border);
-    background: #fff;
-    color: var(--text);
+    width: 100%; padding: 11px 12px; margin: 4px 0; font-size: 15px;
+    border-radius: 8px; border: 1px solid var(--border); background: #fff; color: var(--text);
   }
-  input:focus, select:focus {
-    outline: none;
-    border-color: var(--primary);
-  }
-  .row {
-    display: flex;
-    gap: 8px;
-  }
-  .row > div {
-    flex: 1;
-  }
-  .party-row {
-    display: flex;
-    gap: 6px;
-    align-items: center;
-  }
-  .party-row select {
-    flex: 1;
-  }
+  input:focus, select:focus { outline: none; border-color: var(--primary); }
+  .row { display: flex; gap: 8px; }
+  .row > div { flex: 1; }
+  .party-row { display: flex; gap: 6px; align-items: center; }
+  .party-row select { flex: 1; }
   .btn-add-party {
-    width: auto;
-    margin: 4px 0;
-    padding: 11px 12px;
-    font-size: 13px;
-    background: var(--edit);
-    color: #fff;
-    border: none;
-    border-radius: 8px;
-    white-space: nowrap;
-    font-weight: 600;
-    cursor: pointer;
+    width: auto; margin: 4px 0; padding: 11px 12px; font-size: 13px;
+    background: var(--edit); color: #fff; border: none; border-radius: 8px;
+    white-space: nowrap; font-weight: 600; cursor: pointer;
   }
   .new-party-box {
-    display: none;
-    background: #f0f7ff;
-    border: 1px dashed #1565c0;
-    border-radius: 8px;
-    padding: 8px;
-    margin-top: 6px;
+    display: none; background: #f0f7ff; border: 1px dashed #1565c0;
+    border-radius: 8px; padding: 8px; margin-top: 6px;
   }
   button {
-    background: var(--primary);
-    color: #fff;
-    border: none;
-    font-weight: 600;
-    cursor: pointer;
-    margin-top: 10px;
+    background: var(--primary); color: #fff; border: none;
+    font-weight: 600; cursor: pointer; margin-top: 10px;
   }
   button:active { opacity: 0.88; }
   .btn-update { background: var(--edit); }
   .btn-cancel { background: #616e7c; }
-  .btn-secondary {
-    background: #334e68;
-    font-size: 12px;
-    padding: 7px 10px;
-    margin: 0;
-    width: auto;
-  }
-  .btn-drive {
-    background: #1565c0;
-    font-size: 13px;
-    padding: 8px 10px;
-    margin-top: 6px;
-  }
-  .btn-edit {
-    background: var(--edit);
-    padding: 5px 8px;
-    font-size: 12px;
-    width: auto;
-    margin: 0 4px 0 0;
-    border-radius: 6px;
-  }
-  .btn-del {
-    background: var(--danger);
-    padding: 5px 8px;
-    font-size: 12px;
-    width: auto;
-    margin: 0;
-    border-radius: 6px;
-  }
-  .action-btns {
-    display: flex;
-    align-items: center;
-    white-space: nowrap;
-  }
-  .status {
-    font-size: 13px;
-    padding: 6px 2px 0;
-    color: var(--muted);
-    min-height: 20px;
-  }
+  .btn-secondary { background: #334e68; font-size: 12px; padding: 7px 10px; margin: 0; width: auto; }
+  .btn-drive { background: #1565c0; font-size: 13px; padding: 8px 10px; margin-top: 6px; }
+  .btn-edit { background: var(--edit); padding: 5px 8px; font-size: 12px; width: auto; margin: 0 4px 0 0; border-radius: 6px; }
+  .btn-del { background: var(--danger); padding: 5px 8px; font-size: 12px; width: auto; margin: 0; border-radius: 6px; }
+  .action-btns { display: flex; align-items: center; white-space: nowrap; }
+  .status { font-size: 13px; padding: 6px 2px 0; color: var(--muted); min-height: 20px; }
   .badge-in { color: #0a7a42; font-weight: bold; }
   .badge-out { color: #c62828; font-weight: bold; }
-  .meta-line {
-    font-size: 11px;
-    color: var(--muted);
-    margin-top: 2px;
-  }
   .summary-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: #e6f4ec;
-    color: var(--primary-dark);
-    padding: 8px 12px;
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: 600;
-    margin-bottom: 8px;
+    display: flex; justify-content: space-between; align-items: center;
+    background: #e6f4ec; color: var(--primary-dark); padding: 8px 12px;
+    border-radius: 8px; font-size: 13px; font-weight: 600; margin-bottom: 8px;
   }
   .table-wrap { overflow-x: auto; }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    background: #fff;
-    font-size: 13px;
-  }
-  th, td {
-    border-bottom: 1px solid var(--border);
-    padding: 8px 6px;
-    text-align: left;
-    vertical-align: middle;
-  }
-  th {
-    background: var(--primary);
-    color: #fff;
-    font-weight: 600;
-    position: sticky;
-    top: 0;
-  }
-  .empty {
-    text-align: center;
-    color: var(--muted);
-    padding: 16px 8px;
-    font-size: 14px;
-  }
-  .note {
-    font-size: 12px;
-    color: var(--muted);
-    text-align: center;
-    margin-top: 8px;
-  }
+  table { width: 100%; border-collapse: collapse; background: #fff; font-size: 13px; }
+  th, td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; vertical-align: middle; }
+  th { background: var(--primary); color: #fff; font-weight: 600; position: sticky; top: 0; }
+  .empty { text-align: center; color: var(--muted); padding: 16px 8px; font-size: 14px; }
+  .note { font-size: 12px; color: var(--muted); text-align: center; margin-top: 8px; }
 </style>
 </head>
 <body>
-
-<div class="auth-overlay" id="authModal" style="display:none">
-  <div class="auth-card">
-    <h3>🔐 Inventory Sign In</h3>
-    <div class="auth-note">
-      Aage barhne ke liye apna email address darj karein. Har IN/OUT, Edit, aur Delete ke sath aapka email aur waqt record hoga.
-    </div>
-    <label for="authEmail">Email Address</label>
-    <input id="authEmail" type="email" placeholder="name@tomcl.com" autocomplete="email">
-
-    <label for="authName">Staff Name (Optional)</label>
-    <input id="authName" type="text" placeholder="e.g. Bilal Ahmed">
-
-    <button type="button" onclick="loginWithEmail()">Sign In & Continue</button>
-    <div id="authError" class="status" style="color:#c62828"></div>
-  </div>
-</div>
 
 <h2>
   <span>INVENTORY STOCK</span>
@@ -331,11 +134,6 @@
     <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="restoreBackup(event)">
   </div>
 </h2>
-
-<div class="user-bar" id="userBar">
-  <span id="currentUserText">👤 Signed in: Not signed in</span>
-  <button type="button" class="btn-secondary" onclick="logoutUser()">Switch / Logout</button>
-</div>
 
 <div class="drive-bar" id="driveBar">
   <div class="drive-bar-header">
@@ -359,6 +157,9 @@
     ✏️ Entry Edit ho rahi hai — changes karke "Update Entry" dabayein
   </div>
 
+  <label for="operatorEmail">Aapka Email (Entry kisne ki)</label>
+  <input id="operatorEmail" type="email" placeholder="e.g. name@tomcl.com" onchange="saveOperatorEmail()">
+
   <label for="party">Party</label>
   <div class="party-row">
     <select id="party"></select>
@@ -366,15 +167,9 @@
   </div>
   <div class="new-party-box" id="newPartyBox">
     <div class="row" style="align-items:center">
-      <div style="flex:2">
-        <input id="newPartyInput" placeholder="Nayi party ka naam likhein..." style="margin:0;padding:9px 10px;font-size:14px">
-      </div>
-      <div>
-        <button type="button" onclick="addNewParty()" style="margin:0;padding:9px 10px;font-size:13px;background:#0a7a42">Save</button>
-      </div>
-      <div>
-        <button type="button" onclick="toggleNewPartyBox(false)" style="margin:0;padding:9px 10px;font-size:13px;background:#616e7c">✕</button>
-      </div>
+      <div style="flex:2"><input id="newPartyInput" placeholder="Nayi party ka naam..." style="margin:0;padding:9px 10px;font-size:14px"></div>
+      <div><button type="button" onclick="addNewParty()" style="margin:0;padding:9px 10px;font-size:13px;background:#0a7a42">Save</button></div>
+      <div><button type="button" onclick="toggleNewPartyBox(false)" style="margin:0;padding:9px 10px;font-size:13px;background:#616e7c">✕</button></div>
     </div>
   </div>
 
@@ -397,36 +192,17 @@
 
   <label for="location">Location</label>
   <select id="location">
-    <option>Freezer 1</option>
-    <option>Freezer 2</option>
-    <option>Freezer 3</option>
-    <option>Freezer 4</option>
-    <option>Chiller 1</option>
-    <option>Chiller 2</option>
-    <option>Chiller 3</option>
-    <option>Chiller 4</option>
-    <option>Chiller 5</option>
-    <option>Chiller 6</option>
-    <option>Chiller 7</option>
-    <option>Chiller 8</option>
-    <option>Chiller 9</option>
-    <option>Chiller 10</option>
-    <option>Chiller 11</option>
-    <option>Chiller 12</option>
-    <option>Chiller 13</option>
-    <option>Chiller 14</option>
-    <option>Chiller 15</option>
-    <option>Chiller 16</option>
+    <option>Freezer 1</option><option>Freezer 2</option><option>Freezer 3</option><option>Freezer 4</option>
+    <option>Chiller 1</option><option>Chiller 2</option><option>Chiller 3</option><option>Chiller 4</option>
+    <option>Chiller 5</option><option>Chiller 6</option><option>Chiller 7</option><option>Chiller 8</option>
+    <option>Chiller 9</option><option>Chiller 10</option><option>Chiller 11</option><option>Chiller 12</option>
+    <option>Chiller 13</option><option>Chiller 14</option><option>Chiller 15</option><option>Chiller 16</option>
     <option>Chiller 17</option>
   </select>
 
   <div class="row">
-    <div>
-      <button type="button" id="saveBtn" onclick="saveEntry()">Save Entry</button>
-    </div>
-    <div id="cancelWrap" style="display:none;flex:0.5">
-      <button type="button" class="btn-cancel" onclick="cancelEdit()">Cancel</button>
-    </div>
+    <div><button type="button" id="saveBtn" onclick="saveEntry()">Save Entry</button></div>
+    <div id="cancelWrap" style="display:none;flex:0.5"><button type="button" class="btn-cancel" onclick="cancelEdit()">Cancel</button></div>
   </div>
   <div id="saveStatus" class="status"></div>
 </div>
@@ -434,34 +210,15 @@
 <div class="card">
   <h3 style="margin-top:0">Remaining Stock</h3>
   <div class="row" style="margin-bottom:8px">
-    <div>
-      <select id="filterParty" onchange="render()">
-        <option value="">All Parties</option>
-      </select>
-    </div>
+    <div><select id="filterParty" onchange="render()"><option value="">All Parties</option></select></div>
     <div>
       <select id="filterLocation" onchange="render()">
         <option value="">All Locations</option>
-        <option>Freezer 1</option>
-        <option>Freezer 2</option>
-        <option>Freezer 3</option>
-        <option>Freezer 4</option>
-        <option>Chiller 1</option>
-        <option>Chiller 2</option>
-        <option>Chiller 3</option>
-        <option>Chiller 4</option>
-        <option>Chiller 5</option>
-        <option>Chiller 6</option>
-        <option>Chiller 7</option>
-        <option>Chiller 8</option>
-        <option>Chiller 9</option>
-        <option>Chiller 10</option>
-        <option>Chiller 11</option>
-        <option>Chiller 12</option>
-        <option>Chiller 13</option>
-        <option>Chiller 14</option>
-        <option>Chiller 15</option>
-        <option>Chiller 16</option>
+        <option>Freezer 1</option><option>Freezer 2</option><option>Freezer 3</option><option>Freezer 4</option>
+        <option>Chiller 1</option><option>Chiller 2</option><option>Chiller 3</option><option>Chiller 4</option>
+        <option>Chiller 5</option><option>Chiller 6</option><option>Chiller 7</option><option>Chiller 8</option>
+        <option>Chiller 9</option><option>Chiller 10</option><option>Chiller 11</option><option>Chiller 12</option>
+        <option>Chiller 13</option><option>Chiller 14</option><option>Chiller 15</option><option>Chiller 16</option>
         <option>Chiller 17</option>
       </select>
     </div>
@@ -472,167 +229,74 @@
 </div>
 
 <div class="card">
-  <h3 style="margin-top:0">All Saved Entries (Who / When / Edit / Delete)</h3>
+  <h3 style="margin-top:0">All Saved Entries (Edit / Delete)</h3>
   <div id="history" class="table-wrap"><div class="empty">Koi entry nahi hai</div></div>
 </div>
 
-<div class="card">
-  <h3 style="margin-top:0">Activity Audit Trail (Deletes & Party Additions)</h3>
-  <div id="auditList" class="table-wrap"><div class="empty">Abhi koi activity log nahi hai</div></div>
-</div>
-
 <div class="note">
-  Offline Mode Active: Har entry, edit, aur delete ke sath sign-in email aur waqt save hota hai.
+  Offline Mode Active: Data mobile storage mein save hota hai; internet aane par Google Drive sync ho sakta hai.
 </div>
 
 <script>
 var DEFAULT_PARTIES = [
-  "Taaze Meat",
-  "Teachers Union CIS",
-  "Final Deal",
-  "Sabir Meat",
-  "Khairat Al Bahar",
-  "Jahan Saderat Sina"
+  "Taaze Meat", "Teachers Union CIS", "Final Deal",
+  "Sabir Meat", "Khairat Al Bahar", "Jahan Saderat Sina"
 ];
-
 var PARTIES_KEY = "inventory_parties";
-var AUDIT_KEY = "inventory_audit_logs";
-var USER_KEY = "inventory_current_user";
+var OPERATOR_KEY = "inventory_operator_email";
 var DRIVE_URL_KEY = "inventory_drive_url";
 var PENDING_SYNC_KEY = "inventory_pending_sync";
 
 var logs = [];
 var parties = [];
-var auditLogs = [];
-var currentUser = null;
 var editingId = null;
 
-function loadJSON(key, fallback) {
-  try {
-    var raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : fallback;
-  } catch(e) {
-    return fallback;
-  }
-}
+try {
+  logs = JSON.parse(localStorage.getItem("logs") || "[]");
+  if (!Array.isArray(logs)) logs = [];
+} catch(e) { logs = []; }
 
-function saveJSON(key, val) {
+try {
+  var sp = JSON.parse(localStorage.getItem(PARTIES_KEY) || "null");
+  parties = Array.isArray(sp) && sp.length ? sp : DEFAULT_PARTIES.slice();
+} catch(e) { parties = DEFAULT_PARTIES.slice(); }
+
+(function initOperator() {
   try {
-    localStorage.setItem(key, JSON.stringify(val));
+    var saved = localStorage.getItem(OPERATOR_KEY) || "";
+    var el = document.getElementById("operatorEmail");
+    if (el && saved) el.value = saved;
   } catch(e) {}
-}
+})();
 
-logs = loadJSON("logs", []);
-if (!Array.isArray(logs)) logs = [];
-
-var savedParties = loadJSON(PARTIES_KEY, null);
-parties = Array.isArray(savedParties) && savedParties.length ? savedParties : DEFAULT_PARTIES.slice();
-
-auditLogs = loadJSON(AUDIT_KEY, []);
-if (!Array.isArray(auditLogs)) auditLogs = [];
-
-currentUser = loadJSON(USER_KEY, null);
-
-function getActorLabel() {
-  if (!currentUser || !currentUser.email) return "Unknown User";
-  return currentUser.name ? (currentUser.name + " (" + currentUser.email + ")") : currentUser.email;
-}
-
-function ensureAuth() {
-  var modal = document.getElementById("authModal");
-  var userText = document.getElementById("currentUserText");
-  if (!currentUser || !currentUser.email) {
-    modal.style.display = "flex";
-    userText.textContent = "👤 Signed in: Not signed in";
-    setTimeout(function() {
-      var el = document.getElementById("authEmail");
-      if (el) el.focus();
-    }, 50);
-  } else {
-    modal.style.display = "none";
-    userText.textContent = "👤 Signed in: " + getActorLabel();
-  }
-}
-
-function loginWithEmail() {
-  var emailInput = document.getElementById("authEmail");
-  var nameInput = document.getElementById("authName");
-  var errEl = document.getElementById("authError");
-  var email = (emailInput.value || "").trim().toLowerCase();
-  var name = (nameInput.value || "").trim();
-
-  if (!email || email.indexOf("@") === -1 || email.indexOf(".") === -1) {
-    errEl.textContent = "⚠️ Braaye meherbani sahi email address likhein.";
-    return;
-  }
-
-  errEl.textContent = "";
-  currentUser = {
-    email: email,
-    name: name,
-    signedInAt: new Date().toLocaleString()
-  };
-  saveJSON(USER_KEY, currentUser);
-  recordAudit("LOGIN", "Signed in to inventory tracker");
-  ensureAuth();
-  syncToDrive(false);
-}
-
-function logoutUser() {
-  if (currentUser && currentUser.email) {
-    recordAudit("LOGOUT", "Signed out from inventory tracker");
-  }
-  currentUser = null;
-  try { localStorage.removeItem(USER_KEY); } catch(e) {}
-  document.getElementById("authEmail").value = "";
-  document.getElementById("authName").value = "";
-  ensureAuth();
-}
-
-function recordAudit(type, detail) {
-  auditLogs.push({
-    id: Date.now() + Math.random(),
-    time: new Date().toLocaleString(),
-    actor: getActorLabel(),
-    type: type,
-    detail: detail
-  });
-  if (auditLogs.length > 200) auditLogs = auditLogs.slice(-200);
-  saveJSON(AUDIT_KEY, auditLogs);
-  renderAudit();
+function saveOperatorEmail() {
+  var el = document.getElementById("operatorEmail");
+  if (!el) return "";
+  var val = el.value.trim().toLowerCase();
+  try { localStorage.setItem(OPERATOR_KEY, val); } catch(e) {}
+  return val;
 }
 
 function saveParties() {
-  saveJSON(PARTIES_KEY, parties);
+  try { localStorage.setItem(PARTIES_KEY, JSON.stringify(parties)); } catch(e) {}
 }
 
-function renderPartyDropdowns(selectPartyName) {
-  var partySelect = document.getElementById("party");
-  var filterSelect = document.getElementById("filterParty");
-  var prevParty = selectPartyName || partySelect.value;
-  var prevFilter = filterSelect.value;
+function renderPartyDropdowns(selectName) {
+  var pSel = document.getElementById("party");
+  var fSel = document.getElementById("filterParty");
+  var prevP = selectName || pSel.value;
+  var prevF = fSel.value;
 
-  partySelect.innerHTML = "";
-  filterSelect.innerHTML = '<option value="">All Parties</option>';
+  pSel.innerHTML = "";
+  fSel.innerHTML = '<option value="">All Parties</option>';
 
   parties.forEach(function(p) {
-    var opt1 = document.createElement("option");
-    opt1.value = p;
-    opt1.textContent = p;
-    partySelect.appendChild(opt1);
-
-    var opt2 = document.createElement("option");
-    opt2.value = p;
-    opt2.textContent = p;
-    filterSelect.appendChild(opt2);
+    var o1 = document.createElement("option"); o1.value = p; o1.textContent = p; pSel.appendChild(o1);
+    var o2 = document.createElement("option"); o2.value = p; o2.textContent = p; fSel.appendChild(o2);
   });
 
-  if (prevParty && parties.indexOf(prevParty) !== -1) {
-    partySelect.value = prevParty;
-  }
-  if (prevFilter && parties.indexOf(prevFilter) !== -1) {
-    filterSelect.value = prevFilter;
-  }
+  if (prevP && parties.indexOf(prevP) !== -1) pSel.value = prevP;
+  if (prevF && parties.indexOf(prevF) !== -1) fSel.value = prevF;
 }
 
 function toggleNewPartyBox(forceState) {
@@ -640,23 +304,16 @@ function toggleNewPartyBox(forceState) {
   var input = document.getElementById("newPartyInput");
   var show = typeof forceState === "boolean" ? forceState : (box.style.display !== "block");
   box.style.display = show ? "block" : "none";
-  if (show) {
-    input.value = "";
-    input.focus();
-  }
+  if (show) { input.value = ""; input.focus(); }
 }
 
 function addNewParty() {
-  if (!currentUser) { ensureAuth(); return; }
   var input = document.getElementById("newPartyInput");
   var name = input.value.trim();
-  if (!name) {
-    alert("Party ka naam likhein!");
-    return;
-  }
+  if (!name) { alert("Party ka naam likhein!"); return; }
   var existing = parties.find(function(p) { return p.toLowerCase() === name.toLowerCase(); });
   if (existing) {
-    alert("Yeh party pehle se list mein maujood hai.");
+    alert("Yeh party pehle se list mein hai.");
     renderPartyDropdowns(existing);
     toggleNewPartyBox(false);
     return;
@@ -665,17 +322,11 @@ function addNewParty() {
   saveParties();
   renderPartyDropdowns(name);
   toggleNewPartyBox(false);
-  recordAudit("ADD_PARTY", "Added party: " + name);
-  syncToDrive(false);
   document.getElementById("saveStatus").textContent = "✅ Nayi party add ho gayi: " + name;
 }
 
 function getDriveUrl() {
-  try {
-    return (localStorage.getItem(DRIVE_URL_KEY) || "").trim();
-  } catch(e) {
-    return "";
-  }
+  try { return (localStorage.getItem(DRIVE_URL_KEY) || "").trim(); } catch(e) { return ""; }
 }
 
 function updateDriveBadge() {
@@ -684,7 +335,6 @@ function updateDriveBadge() {
   var bar = document.getElementById("driveBar");
   var input = document.getElementById("driveUrlInput");
   var settings = document.getElementById("driveSettings");
-
   if (input) input.value = url;
 
   if (!navigator.onLine) {
@@ -692,41 +342,279 @@ function updateDriveBadge() {
     badge.textContent = "📴 Offline Mode (Mobile Storage ON)";
   } else {
     bar.classList.remove("is-offline");
-    if (url) {
-      var pending = false;
-      try { pending = localStorage.getItem(PENDING_SYNC_KEY) === "1"; } catch(e) {}
-      badge.textContent = pending ? "🟢 Online | ⏳ Sync Pending..." : "🟢 Online | ☁️ Drive: Connected";
-    } else {
-      badge.textContent = "🟢 Online | ☁️ Drive: Not Connected";
-    }
+    var pending = false;
+    try { pending = localStorage.getItem(PENDING_SYNC_KEY) === "1"; } catch(e) {}
+    badge.textContent = url ? (pending ? "🟢 Online | ⏳ Sync Pending..." : "🟢 Online | ☁️ Drive: Connected") : "🟢 Online | ☁️ Drive: Not Connected";
   }
-
-  if (settings && !url && settings.dataset.userClosed !== "1") {
-    settings.style.display = "block";
-  }
+  if (settings && !url && settings.dataset.userClosed !== "1") settings.style.display = "block";
 }
 
 window.addEventListener("online", function() {
   updateDriveBadge();
-  try {
-    if (localStorage.getItem(PENDING_SYNC_KEY) === "1" && getDriveUrl()) {
-      syncToDrive(true);
-    }
-  } catch(e) {}
+  try { if (localStorage.getItem(PENDING_SYNC_KEY) === "1" && getDriveUrl()) syncToDrive(true); } catch(e) {}
 });
 window.addEventListener("offline", updateDriveBadge);
 
 function toggleDriveSettings() {
   var el = document.getElementById("driveSettings");
   if (!el) return;
-  if (el.style.display === "none") {
-    el.style.display = "block";
-    el.dataset.userClosed = "0";
-  } else {
-    el.style.display = "none";
-    el.dataset.userClosed = "1";
-  }
+  var open = el.style.display === "none";
+  el.style.display = open ? "block" : "none";
+  el.dataset.userClosed = open ? "0" : "1";
 }
 
 function saveDriveUrl() {
-  var url = document.getElementById
+  var url = document.getElementById("driveUrlInput").value.trim();
+  try { localStorage.setItem(DRIVE_URL_KEY, url); } catch(e) {}
+  updateDriveBadge();
+  var msg = document.getElementById("driveMsg");
+  if (url) { msg.textContent = "✅ Drive URL save ho gaya!"; syncToDrive(true); }
+  else { msg.textContent = "ℹ️ Sirf Mobile Storage active hai."; }
+}
+
+function syncToDrive(showMsg) {
+  var url = getDriveUrl();
+  var msg = document.getElementById("driveMsg");
+  if (!url) { if (showMsg && msg) msg.textContent = "⚠️ Pehle Google Drive URL paste karein."; return; }
+  if (!navigator.onLine) {
+    try { localStorage.setItem(PENDING_SYNC_KEY, "1"); } catch(e) {}
+    updateDriveBadge();
+    if (showMsg && msg) msg.textContent = "📴 Offline hain; internet aane par sync hoga.";
+    return;
+  }
+  if (showMsg && msg) msg.textContent = "⏳ Sync ho raha hai...";
+  fetch(url, {
+    method: "POST", mode: "no-cors",
+    headers: { "Content-Type": "text/plain" },
+    body: JSON.stringify({ logs: logs })
+  }).then(function() {
+    try { localStorage.removeItem(PENDING_SYNC_KEY); } catch(e) {}
+    updateDriveBadge();
+    if (showMsg && msg) msg.textContent = "✅ Drive sync done (" + new Date().toLocaleTimeString() + ")";
+  }).catch(function() {
+    try { localStorage.setItem(PENDING_SYNC_KEY, "1"); } catch(e) {}
+    updateDriveBadge();
+    if (showMsg && msg) msg.textContent = "⚠️ Sync fail (mobile storage safe hai)";
+  });
+}
+
+function loadFromDrive() {
+  var url = getDriveUrl();
+  var msg = document.getElementById("driveMsg");
+  if (!url) { msg.textContent = "⚠️ Pehle URL paste karein."; return; }
+  if (!navigator.onLine) { msg.textContent = "📴 Offline hain."; return; }
+  msg.textContent = "⏳ Load ho raha hai...";
+  fetch(url).then(function(r) { return r.json(); }).then(function(data) {
+    if (data && Array.isArray(data.logs)) {
+      logs = data.logs; saveLogs(); render();
+      msg.textContent = "✅ " + logs.length + " entries load ho gayin.";
+    } else { msg.textContent = "ℹ️ Drive par data nahi mila."; }
+  }).catch(function() { msg.textContent = "⚠️ Load nahi ho saka."; });
+}
+
+function getStockMap(excludeId) {
+  var s = {};
+  logs.forEach(function(l) {
+    if (excludeId && l.id === excludeId) return;
+    var prod = (l.product || "").trim();
+    var k = l.party + "|" + prod.toLowerCase() + "|" + l.location;
+    if (!s[k]) s[k] = { party: l.party, product: prod, location: l.location, qty: 0 };
+    if (l.action === "in") s[k].qty += Number(l.cartons);
+    else s[k].qty -= Number(l.cartons);
+  });
+  return s;
+}
+
+function saveEntry() {
+  var email = saveOperatorEmail();
+  if (!email || email.indexOf("@") === -1) {
+    alert("Pehle apna email address likhein taake record rahe entry kisne ki.");
+    document.getElementById("operatorEmail").focus();
+    return;
+  }
+  var party = document.getElementById("party").value;
+  var product = document.getElementById("product").value.trim();
+  var cartons = Number(document.getElementById("cartons").value);
+  var location = document.getElementById("location").value;
+  var action = document.getElementById("action").value;
+
+  if (!party || !product || !cartons || cartons <= 0) {
+    alert("Party, product aur sahi cartons number likho");
+    return;
+  }
+
+  if (action === "out") {
+    var stockMap = getStockMap(editingId);
+    var available = stockMap[party + "|" + product.toLowerCase() + "|" + location]?.qty || 0;
+    if (cartons > available && !confirm("⚠️ Stock sirf " + available + " hai. Phir bhi " + cartons + " OUT karna hai?")) return;
+  }
+
+  var statusEl = document.getElementById("saveStatus");
+  if (editingId !== null) {
+    for (var i = 0; i < logs.length; i++) {
+      if (logs[i].id === editingId) {
+        logs[i].party = party; logs[i].product = product; logs[i].cartons = cartons;
+        logs[i].location = location; logs[i].action = action;
+        logs[i].editedBy = email;
+        logs[i].editedTime = new Date().toLocaleString();
+        break;
+      }
+    }
+    saveLogs(); syncToDrive(false);
+    statusEl.textContent = "✅ Update ho gayi (" + email + ")";
+    cancelEdit(true);
+  } else {
+    var entry = {
+      id: Date.now(),
+      time: new Date().toLocaleString(),
+      createdBy: email,
+      party: party, product: product, cartons: cartons, location: location, action: action
+    };
+    logs.push(entry);
+    saveLogs(); syncToDrive(false);
+    statusEl.textContent = "✅ Save ho gayi by " + email + " (" + entry.time + ")";
+    document.getElementById("product").value = "";
+    document.getElementById("cartons").value = "";
+  }
+  render();
+}
+
+function editEntry(id) {
+  var item = logs.find(function(l) { return l.id === id; });
+  if (!item) return;
+  if (parties.indexOf(item.party) === -1) { parties.push(item.party); saveParties(); renderPartyDropdowns(item.party); }
+  editingId = id;
+  document.getElementById("party").value = item.party;
+  document.getElementById("product").value = item.product;
+  document.getElementById("cartons").value = item.cartons;
+  document.getElementById("location").value = item.location;
+  document.getElementById("action").value = item.action;
+  document.getElementById("formCard").classList.add("editing");
+  document.getElementById("editBanner").style.display = "block";
+  document.getElementById("cancelWrap").style.display = "block";
+  var btn = document.getElementById("saveBtn");
+  btn.textContent = "Update Entry"; btn.classList.add("btn-update");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function cancelEdit(keepStatus) {
+  editingId = null;
+  document.getElementById("product").value = "";
+  document.getElementById("cartons").value = "";
+  document.getElementById("formCard").classList.remove("editing");
+  document.getElementById("editBanner").style.display = "none";
+  document.getElementById("cancelWrap").style.display = "none";
+  var btn = document.getElementById("saveBtn");
+  btn.textContent = "Save Entry"; btn.classList.remove("btn-update");
+  if (!keepStatus) document.getElementById("saveStatus").textContent = "";
+}
+
+function deleteEntry(id) {
+  if (!confirm("Yeh entry delete karni hai?")) return;
+  if (editingId === id) cancelEdit();
+  logs = logs.filter(function(l) { return l.id !== id; });
+  saveLogs(); syncToDrive(false);
+  document.getElementById("saveStatus").textContent = "🗑️ Entry delete ho gayi";
+  render();
+}
+
+function saveLogs() {
+  try { localStorage.setItem("logs", JSON.stringify(logs)); } catch(e) { alert("Storage error"); }
+}
+
+function exportCSV() {
+  if (!logs.length) { alert("Koi data nahi hai"); return; }
+  var csv = "Time,Created By,Edited Time,Edited By,Party,Location,Product,Action,Cartons\n";
+  logs.forEach(function(l) {
+    csv += [
+      '"' + (l.time || "").replace(/"/g, '""') + '"',
+      '"' + (l.createdBy || "").replace(/"/g, '""') + '"',
+      '"' + (l.editedTime || "").replace(/"/g, '""') + '"',
+      '"' + (l.editedBy || "").replace(/"/g, '""') + '"',
+      '"' + (l.party || "").replace(/"/g, '""') + '"',
+      '"' + (l.location || "").replace(/"/g, '""') + '"',
+      '"' + (l.product || "").replace(/"/g, '""') + '"',
+      l.action === "in" ? "IN" : "OUT", l.cartons
+    ].join(",") + "\n";
+  });
+  var blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a"); a.href = url;
+  a.download = "inventory_logs_" + new Date().toISOString().slice(0,10) + ".csv";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+
+function downloadBackup() {
+  var blob = new Blob([JSON.stringify(logs, null, 2)], { type: "application/json" });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a"); a.href = url;
+  a.download = "inventory_backup_" + new Date().toISOString().slice(0,10) + ".json";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+
+function restoreBackup(event) {
+  var file = event.target.files[0]; if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      var parsed = JSON.parse(e.target.result);
+      logs = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.logs) ? parsed.logs : null);
+      if (!logs) throw new Error();
+      saveLogs(); syncToDrive(false); render();
+      alert("✅ Restore ho gaya!");
+    } catch(err) { alert("⚠️ Galat backup file hai."); }
+  };
+  reader.readAsText(file); event.target.value = "";
+}
+
+function render() {
+  var fp = document.getElementById("filterParty").value;
+  var fl = document.getElementById("filterLocation").value;
+  var fs = document.getElementById("filterSearch").value.trim().toLowerCase();
+  var stockMap = getStockMap();
+  var items = Object.values(stockMap).filter(function(item) {
+    return item.qty !== 0 && (!fp || item.party === fp) && (!fl || item.location === fl) && (!fs || item.product.toLowerCase().includes(fs));
+  });
+
+  var stockDiv = document.getElementById("stock");
+  var totalBar = document.getElementById("totalBar");
+  if (!items.length) {
+    stockDiv.innerHTML = '<div class="empty">Koi remaining stock nahi hai</div>';
+    totalBar.style.display = "none";
+  } else {
+    var total = 0;
+    var html = "<table><tr><th>Party</th><th>Location</th><th>Product</th><th>Qty</th></tr>";
+    items.forEach(function(item) {
+      total += item.qty;
+      html += "<tr><td>" + item.party + "</td><td>" + item.location + "</td><td>" + item.product + "</td><td><b>" + item.qty + "</b></td></tr>";
+    });
+    stockDiv.innerHTML = html + "</table>";
+    totalBar.style.display = "flex";
+    totalBar.innerHTML = "<span>Items: " + items.length + "</span><span>Total Cartons: " + total + "</span>";
+  }
+
+  var historyDiv = document.getElementById("history");
+  if (!logs.length) {
+    historyDiv.innerHTML = '<div class="empty">Koi entry nahi hai</div>';
+  } else {
+    var hHtml = "<table><tr><th>Party / Product</th><th>Loc</th><th>Qty</th><th>Action</th></tr>";
+    logs.slice().reverse().forEach(function(l) {
+      var badge = l.action === "in" ? '<span class="badge-in">+' + l.cartons + '</span>' : '<span class="badge-out">-' + l.cartons + '</span>';
+      var who = (l.createdBy || "—") + " • " + (l.time || "");
+      var editInfo = l.editedTime ? "<br>Edited: " + (l.editedBy || "—") + " • " + l.editedTime : "";
+      hHtml += "<tr>" +
+        "<td><b>" + l.party + "</b><br>" + l.product + "<br><span style='font-size:11px;color:#616e7c'>" + who + editInfo + "</span></td>" +
+        "<td>" + l.location + "</td><td>" + badge + "</td>" +
+        "<td class='action-btns'><button class='btn-edit' onclick='editEntry(" + l.id + ")'>Edit</button><button class='btn-del' onclick='deleteEntry(" + l.id + ")'>Del</button></td>" +
+      "</tr>";
+    });
+    historyDiv.innerHTML = hHtml + "</table>";
+  }
+}
+
+renderPartyDropdowns();
+updateDriveBadge();
+render();
+</script>
+</body>
+</html>
