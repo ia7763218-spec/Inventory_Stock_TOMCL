@@ -39,36 +39,25 @@
     gap: 8px;
     flex-wrap: wrap;
   }
-  h3 {
-    color: var(--primary-dark);
-    margin: 18px 0 8px;
-    font-size: 16px;
-  }
+  h3 { color: var(--primary-dark); margin: 18px 0 8px; font-size: 16px; }
   .top-actions { display: flex; gap: 6px; flex-wrap: wrap; }
   .card {
-    background: var(--card);
-    border-radius: 10px;
-    padding: 14px;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
-    margin-bottom: 14px;
+    background: var(--card); border-radius: 10px; padding: 14px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06); margin-bottom: 14px;
   }
   .card.editing { border: 2px solid var(--edit); background: #f5f9ff; }
+  .lock-screen {
+    max-width: 420px; margin: 40px auto; background: #fff;
+    border-radius: 12px; padding: 20px; box-shadow: 0 6px 24px rgba(0,0,0,0.12);
+  }
   .drive-bar {
-    background: #eef6ff;
-    border: 1px solid #bcd8f7;
-    border-radius: 10px;
-    padding: 10px 12px;
-    margin-bottom: 14px;
-    font-size: 13px;
+    background: #eef6ff; border: 1px solid #bcd8f7;
+    border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; font-size: 13px;
   }
   .drive-bar.is-offline { background: #fff4e5; border-color: #ffcc80; }
   .drive-bar-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    font-weight: 600;
-    color: #0d47a1;
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 8px; font-weight: 600; color: #0d47a1;
   }
   .drive-bar.is-offline .drive-bar-header { color: #e65100; }
   .drive-toggle-btn {
@@ -125,156 +114,210 @@
 </head>
 <body>
 
-<h2>
-  <span>INVENTORY STOCK</span>
-  <div class="top-actions">
-    <button type="button" class="btn-secondary" onclick="exportCSV()">CSV</button>
-    <button type="button" class="btn-secondary" onclick="downloadBackup()">Backup</button>
-    <button type="button" class="btn-secondary" onclick="document.getElementById('restoreFile').click()">Restore</button>
-    <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="restoreBackup(event)">
-  </div>
-</h2>
+<div id="lockScreen" class="lock-screen">
+  <h2 style="margin-top:0">INVENTORY LOGIN</h2>
+  <p style="font-size:13px;color:#616e7c;margin:0 0 10px">
+    Entry aur stock dekhne se pehle apna email aur password enter karein.
+  </p>
+  <label for="loginEmail">Email Address</label>
+  <input id="loginEmail" type="email" placeholder="name@tomcl.com">
 
-<div class="drive-bar" id="driveBar">
-  <div class="drive-bar-header">
-    <span id="driveBadge">📱 Mobile Storage: ON | ☁️ Drive: Not Connected</span>
-    <button type="button" class="drive-toggle-btn" onclick="toggleDriveSettings()">Drive Connect / Hide</button>
+  <label for="loginPassword">Password</label>
+  <input id="loginPassword" type="password" placeholder="Password enter karein">
+
+  <button type="button" onclick="unlockApp()">Login & Open Inventory</button>
+  <div id="loginError" class="status" style="color:#c62828"></div>
+</div>
+
+<div id="appContent" style="display:none">
+  <h2>
+    <span>INVENTORY STOCK</span>
+    <div class="top-actions">
+      <button type="button" class="btn-secondary" onclick="exportCSV()">CSV</button>
+      <button type="button" class="btn-secondary" onclick="downloadBackup()">Backup</button>
+      <button type="button" class="btn-secondary" onclick="document.getElementById('restoreFile').click()">Restore</button>
+      <button type="button" class="btn-secondary" style="background:#c62828" onclick="lockApp()">Lock</button>
+      <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="restoreBackup(event)">
+    </div>
+  </h2>
+
+  <div class="drive-bar" id="driveBar">
+    <div class="drive-bar-header">
+      <span id="driveBadge">📱 Mobile Storage: ON | ☁️ Drive: Not Connected</span>
+      <button type="button" class="drive-toggle-btn" onclick="toggleDriveSettings()">Drive Connect / Hide</button>
+    </div>
+    <div class="drive-settings" id="driveSettings">
+      <label for="driveUrlInput">Google Apps Script Web App URL (Drive Sync):</label>
+      <input id="driveUrlInput" placeholder="https://script.google.com/macros/s/.../exec">
+      <div class="row">
+        <div><button type="button" class="btn-drive" onclick="saveDriveUrl()">Save & Connect</button></div>
+        <div><button type="button" class="btn-drive" style="background:#0a7a42" onclick="syncToDrive(true)">Sync Now</button></div>
+        <div><button type="button" class="btn-drive" style="background:#616e7c" onclick="loadFromDrive()">Load</button></div>
+      </div>
+      <div id="driveMsg" style="font-size:12px;color:#0d47a1;margin-top:6px"></div>
+    </div>
   </div>
-  <div class="drive-settings" id="driveSettings">
-    <label for="driveUrlInput">Google Apps Script Web App URL (Drive Sync):</label>
-    <input id="driveUrlInput" placeholder="https://script.google.com/macros/s/.../exec">
+
+  <div class="card" id="formCard">
+    <div id="editBanner" style="display:none;color:#1565c0;font-weight:600;font-size:13px;margin-bottom:6px">
+      ✏️ Entry Edit ho rahi hai — changes karke "Update Entry" dabayein
+    </div>
+
+    <div style="font-size:12px;color:#075930;font-weight:600;margin-bottom:4px" id="activeUserLabel"></div>
+
+    <label for="party">Party</label>
+    <div class="party-row">
+      <select id="party"></select>
+      <button type="button" class="btn-add-party" onclick="toggleNewPartyBox()">+ Add Party</button>
+    </div>
+    <div class="new-party-box" id="newPartyBox">
+      <div class="row" style="align-items:center">
+        <div style="flex:2"><input id="newPartyInput" placeholder="Nayi party ka naam..." style="margin:0;padding:9px 10px;font-size:14px"></div>
+        <div><button type="button" onclick="addNewParty()" style="margin:0;padding:9px 10px;font-size:13px;background:#0a7a42">Save</button></div>
+        <div><button type="button" onclick="toggleNewPartyBox(false)" style="margin:0;padding:9px 10px;font-size:13px;background:#616e7c">✕</button></div>
+      </div>
+    </div>
+
+    <label for="product">Product Name</label>
+    <input id="product" placeholder="e.g. Saad Offal">
+
     <div class="row">
-      <div><button type="button" class="btn-drive" onclick="saveDriveUrl()">Save & Connect</button></div>
-      <div><button type="button" class="btn-drive" style="background:#0a7a42" onclick="syncToDrive(true)">Sync Now</button></div>
-      <div><button type="button" class="btn-drive" style="background:#616e7c" onclick="loadFromDrive()">Load</button></div>
+      <div>
+        <label for="cartons">Cartons</label>
+        <input id="cartons" type="number" min="1" placeholder="e.g. 24">
+      </div>
+      <div>
+        <label for="action">Action</label>
+        <select id="action">
+          <option value="in">IN (+)</option>
+          <option value="out">OUT Loading (-)</option>
+        </select>
+      </div>
     </div>
-    <div id="driveMsg" style="font-size:12px;color:#0d47a1;margin-top:6px"></div>
-  </div>
-</div>
 
-<div class="card" id="formCard">
-  <div id="editBanner" style="display:none;color:#1565c0;font-weight:600;font-size:13px;margin-bottom:6px">
-    ✏️ Entry Edit ho rahi hai — changes karke "Update Entry" dabayein
-  </div>
+    <label for="location">Location</label>
+    <select id="location">
+      <option>Freezer 1</option><option>Freezer 2</option><option>Freezer 3</option><option>Freezer 4</option>
+      <option>Chiller 1</option><option>Chiller 2</option><option>Chiller 3</option><option>Chiller 4</option>
+      <option>Chiller 5</option><option>Chiller 6</option><option>Chiller 7</option><option>Chiller 8</option>
+      <option>Chiller 9</option><option>Chiller 10</option><option>Chiller 11</option><option>Chiller 12</option>
+      <option>Chiller 13</option><option>Chiller 14</option><option>Chiller 15</option><option>Chiller 16</option>
+      <option>Chiller 17</option>
+    </select>
 
-  <label for="operatorEmail">Aapka Email (Entry kisne ki)</label>
-  <input id="operatorEmail" type="email" placeholder="e.g. name@tomcl.com" onchange="saveOperatorEmail()">
-
-  <label for="party">Party</label>
-  <div class="party-row">
-    <select id="party"></select>
-    <button type="button" class="btn-add-party" onclick="toggleNewPartyBox()">+ Add Party</button>
-  </div>
-  <div class="new-party-box" id="newPartyBox">
-    <div class="row" style="align-items:center">
-      <div style="flex:2"><input id="newPartyInput" placeholder="Nayi party ka naam..." style="margin:0;padding:9px 10px;font-size:14px"></div>
-      <div><button type="button" onclick="addNewParty()" style="margin:0;padding:9px 10px;font-size:13px;background:#0a7a42">Save</button></div>
-      <div><button type="button" onclick="toggleNewPartyBox(false)" style="margin:0;padding:9px 10px;font-size:13px;background:#616e7c">✕</button></div>
+    <div class="row">
+      <div><button type="button" id="saveBtn" onclick="saveEntry()">Save Entry</button></div>
+      <div id="cancelWrap" style="display:none;flex:0.5"><button type="button" class="btn-cancel" onclick="cancelEdit()">Cancel</button></div>
     </div>
+    <div id="saveStatus" class="status"></div>
   </div>
 
-  <label for="product">Product Name</label>
-  <input id="product" placeholder="e.g. Saad Offal">
-
-  <div class="row">
-    <div>
-      <label for="cartons">Cartons</label>
-      <input id="cartons" type="number" min="1" placeholder="e.g. 24">
+  <div class="card">
+    <h3 style="margin-top:0">Remaining Stock</h3>
+    <div class="row" style="margin-bottom:8px">
+      <div><select id="filterParty" onchange="render()"><option value="">All Parties</option></select></div>
+      <div>
+        <select id="filterLocation" onchange="render()">
+          <option value="">All Locations</option>
+          <option>Freezer 1</option><option>Freezer 2</option><option>Freezer 3</option><option>Freezer 4</option>
+          <option>Chiller 1</option><option>Chiller 2</option><option>Chiller 3</option><option>Chiller 4</option>
+          <option>Chiller 5</option><option>Chiller 6</option><option>Chiller 7</option><option>Chiller 8</option>
+          <option>Chiller 9</option><option>Chiller 10</option><option>Chiller 11</option><option>Chiller 12</option>
+          <option>Chiller 13</option><option>Chiller 14</option><option>Chiller 15</option><option>Chiller 16</option>
+          <option>Chiller 17</option>
+        </select>
+      </div>
     </div>
-    <div>
-      <label for="action">Action</label>
-      <select id="action">
-        <option value="in">IN (+)</option>
-        <option value="out">OUT Loading (-)</option>
-      </select>
-    </div>
+    <input id="filterSearch" placeholder="Product search karein..." oninput="render()" style="margin-bottom:8px">
+    <div id="totalBar" class="summary-bar" style="display:none"></div>
+    <div id="stock" class="table-wrap"><div class="empty">Stock khali hai</div></div>
   </div>
 
-  <label for="location">Location</label>
-  <select id="location">
-    <option>Freezer 1</option><option>Freezer 2</option><option>Freezer 3</option><option>Freezer 4</option>
-    <option>Chiller 1</option><option>Chiller 2</option><option>Chiller 3</option><option>Chiller 4</option>
-    <option>Chiller 5</option><option>Chiller 6</option><option>Chiller 7</option><option>Chiller 8</option>
-    <option>Chiller 9</option><option>Chiller 10</option><option>Chiller 11</option><option>Chiller 12</option>
-    <option>Chiller 13</option><option>Chiller 14</option><option>Chiller 15</option><option>Chiller 16</option>
-    <option>Chiller 17</option>
-  </select>
-
-  <div class="row">
-    <div><button type="button" id="saveBtn" onclick="saveEntry()">Save Entry</button></div>
-    <div id="cancelWrap" style="display:none;flex:0.5"><button type="button" class="btn-cancel" onclick="cancelEdit()">Cancel</button></div>
+  <div class="card">
+    <h3 style="margin-top:0">All Saved Entries (Edit / Delete)</h3>
+    <div id="history" class="table-wrap"><div class="empty">Koi entry nahi hai</div></div>
   </div>
-  <div id="saveStatus" class="status"></div>
-</div>
 
-<div class="card">
-  <h3 style="margin-top:0">Remaining Stock</h3>
-  <div class="row" style="margin-bottom:8px">
-    <div><select id="filterParty" onchange="render()"><option value="">All Parties</option></select></div>
-    <div>
-      <select id="filterLocation" onchange="render()">
-        <option value="">All Locations</option>
-        <option>Freezer 1</option><option>Freezer 2</option><option>Freezer 3</option><option>Freezer 4</option>
-        <option>Chiller 1</option><option>Chiller 2</option><option>Chiller 3</option><option>Chiller 4</option>
-        <option>Chiller 5</option><option>Chiller 6</option><option>Chiller 7</option><option>Chiller 8</option>
-        <option>Chiller 9</option><option>Chiller 10</option><option>Chiller 11</option><option>Chiller 12</option>
-        <option>Chiller 13</option><option>Chiller 14</option><option>Chiller 15</option><option>Chiller 16</option>
-        <option>Chiller 17</option>
-      </select>
-    </div>
+  <div class="note">
+    Offline Mode Active: Har entry ke sath login email aur waqt save hota hai.
   </div>
-  <input id="filterSearch" placeholder="Product search karein..." oninput="render()" style="margin-bottom:8px">
-  <div id="totalBar" class="summary-bar" style="display:none"></div>
-  <div id="stock" class="table-wrap"><div class="empty">Stock khali hai</div></div>
-</div>
-
-<div class="card">
-  <h3 style="margin-top:0">All Saved Entries (Edit / Delete)</h3>
-  <div id="history" class="table-wrap"><div class="empty">Koi entry nahi hai</div></div>
-</div>
-
-<div class="note">
-  Offline Mode Active: Data mobile storage mein save hota hai; internet aane par Google Drive sync ho sakta hai.
 </div>
 
 <script>
+var ACCESS_PASSWORD = "TOMCL123"; // Apna password yahan badal lein
+var AUTH_KEY = "inventory_unlocked_session";
+var OPERATOR_KEY = "inventory_operator_email";
+var PARTIES_KEY = "inventory_parties";
+var DRIVE_URL_KEY = "inventory_drive_url";
+var PENDING_SYNC_KEY = "inventory_pending_sync";
+
 var DEFAULT_PARTIES = [
   "Taaze Meat", "Teachers Union CIS", "Final Deal",
   "Sabir Meat", "Khairat Al Bahar", "Jahan Saderat Sina"
 ];
-var PARTIES_KEY = "inventory_parties";
-var OPERATOR_KEY = "inventory_operator_email";
-var DRIVE_URL_KEY = "inventory_drive_url";
-var PENDING_SYNC_KEY = "inventory_pending_sync";
 
 var logs = [];
 var parties = [];
 var editingId = null;
 
-try {
-  logs = JSON.parse(localStorage.getItem("logs") || "[]");
-  if (!Array.isArray(logs)) logs = [];
-} catch(e) { logs = []; }
-
-try {
-  var sp = JSON.parse(localStorage.getItem(PARTIES_KEY) || "null");
-  parties = Array.isArray(sp) && sp.length ? sp : DEFAULT_PARTIES.slice();
-} catch(e) { parties = DEFAULT_PARTIES.slice(); }
-
-(function initOperator() {
+function initData() {
   try {
-    var saved = localStorage.getItem(OPERATOR_KEY) || "";
-    var el = document.getElementById("operatorEmail");
-    if (el && saved) el.value = saved;
-  } catch(e) {}
-})();
+    logs = JSON.parse(localStorage.getItem("logs") || "[]");
+    if (!Array.isArray(logs)) logs = [];
+  } catch(e) { logs = []; }
 
-function saveOperatorEmail() {
-  var el = document.getElementById("operatorEmail");
-  if (!el) return "";
-  var val = el.value.trim().toLowerCase();
-  try { localStorage.setItem(OPERATOR_KEY, val); } catch(e) {}
-  return val;
+  try {
+    var sp = JSON.parse(localStorage.getItem(PARTIES_KEY) || "null");
+    parties = Array.isArray(sp) && sp.length ? sp : DEFAULT_PARTIES.slice();
+  } catch(e) { parties = DEFAULT_PARTIES.slice(); }
+}
+
+function getOperatorEmail() {
+  try { return (localStorage.getItem(OPERATOR_KEY) || "").trim().toLowerCase(); } catch(e) { return ""; }
+}
+
+function checkSession() {
+  var unlocked = false;
+  try { unlocked = sessionStorage.getItem(AUTH_KEY) === "1" && !!getOperatorEmail(); } catch(e) {}
+  document.getElementById("lockScreen").style.display = unlocked ? "none" : "block";
+  document.getElementById("appContent").style.display = unlocked ? "block" : "none";
+  if (unlocked) {
+    document.getElementById("activeUserLabel").textContent = "👤 Logged in: " + getOperatorEmail();
+    renderPartyDropdowns();
+    updateDriveBadge();
+    render();
+  } else {
+    var savedEmail = getOperatorEmail();
+    if (savedEmail) document.getElementById("loginEmail").value = savedEmail;
+  }
+}
+
+function unlockApp() {
+  var email = (document.getElementById("loginEmail").value || "").trim().toLowerCase();
+  var pass = document.getElementById("loginPassword").value || "";
+  var err = document.getElementById("loginError");
+
+  if (!email || email.indexOf("@") === -1) {
+    err.textContent = "⚠️ Sahi email address enter karein.";
+    return;
+  }
+  if (pass !== ACCESS_PASSWORD) {
+    err.textContent = "⚠️ Galat password!";
+    return;
+  }
+
+  err.textContent = "";
+  try {
+    localStorage.setItem(OPERATOR_KEY, email);
+    sessionStorage.setItem(AUTH_KEY, "1");
+  } catch(e) {}
+  document.getElementById("loginPassword").value = "";
+  checkSession();
+}
+
+function lockApp() {
+  try { sessionStorage.removeItem(AUTH_KEY); } catch(e) {}
+  checkSession();
 }
 
 function saveParties() {
@@ -282,6 +325,7 @@ function saveParties() {
 }
 
 function renderPartyDropdowns(selectName) {
+  if (!Array.isArray(parties) || !parties.length) parties = DEFAULT_PARTIES.slice();
   var pSel = document.getElementById("party");
   var fSel = document.getElementById("filterParty");
   var prevP = selectName || pSel.value;
@@ -426,12 +470,8 @@ function getStockMap(excludeId) {
 }
 
 function saveEntry() {
-  var email = saveOperatorEmail();
-  if (!email || email.indexOf("@") === -1) {
-    alert("Pehle apna email address likhein taake record rahe entry kisne ki.");
-    document.getElementById("operatorEmail").focus();
-    return;
-  }
+  var email = getOperatorEmail();
+  if (!email) { lockApp(); return; }
   var party = document.getElementById("party").value;
   var product = document.getElementById("product").value.trim();
   var cartons = Number(document.getElementById("cartons").value);
@@ -445,7 +485,7 @@ function saveEntry() {
 
   if (action === "out") {
     var stockMap = getStockMap(editingId);
-    var available = stockMap[party + "|" + product.toLowerCase() + "|" + location]?.qty || 0;
+    var available = (stockMap[party + "|" + product.toLowerCase() + "|" + location] || {}).qty || 0;
     if (cartons > available && !confirm("⚠️ Stock sirf " + available + " hai. Phir bhi " + cartons + " OUT karna hai?")) return;
   }
 
@@ -572,8 +612,8 @@ function render() {
   var fl = document.getElementById("filterLocation").value;
   var fs = document.getElementById("filterSearch").value.trim().toLowerCase();
   var stockMap = getStockMap();
-  var items = Object.values(stockMap).filter(function(item) {
-    return item.qty !== 0 && (!fp || item.party === fp) && (!fl || item.location === fl) && (!fs || item.product.toLowerCase().includes(fs));
+  var items = Object.keys(stockMap).map(function(k) { return stockMap[k]; }).filter(function(item) {
+    return item.qty !== 0 && (!fp || item.party === fp) && (!fl || item.location === fl) && (!fs || item.product.toLowerCase().indexOf(fs) !== -1);
   });
 
   var stockDiv = document.getElementById("stock");
@@ -612,9 +652,8 @@ function render() {
   }
 }
 
-renderPartyDropdowns();
-updateDriveBadge();
-render();
+initData();
+checkSession();
 </script>
 </body>
 </html>
