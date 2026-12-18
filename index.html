@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Inventory Stock Tracker</title>
 <meta name="theme-color" content="#0a7a42">
-<link id="manifest-link" rel="manifest">
 <style>
   :root {
     --primary: #0a7a42;
@@ -74,6 +73,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 8px;
     cursor: pointer;
     font-weight: 600;
     color: #0d47a1;
@@ -81,8 +81,17 @@
   .drive-bar.is-offline .drive-bar-header {
     color: #e65100;
   }
+  .drive-toggle-btn {
+    width: auto;
+    margin: 0;
+    padding: 5px 10px;
+    font-size: 12px;
+    background: #1565c0;
+    color: #fff;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
   .drive-settings {
-    display: none;
     margin-top: 8px;
     padding-top: 8px;
     border-top: 1px solid #bcd8f7;
@@ -228,9 +237,9 @@
 </h2>
 
 <div class="drive-bar" id="driveBar">
-  <div class="drive-bar-header" onclick="toggleDriveSettings()">
-    <span id="driveBadge">📱 Offline Ready | ☁️ Drive: Not Connected</span>
-    <span style="font-size:12px;text-decoration:underline">Settings</span>
+  <div class="drive-bar-header">
+    <span id="driveBadge">📱 Mobile Storage: ON | ☁️ Drive: Not Connected</span>
+    <button type="button" class="drive-toggle-btn" onclick="toggleDriveSettings()">Drive Connect / Hide</button>
   </div>
   <div class="drive-settings" id="driveSettings">
     <label for="driveUrlInput">Google Apps Script Web App URL (Drive Sync):</label>
@@ -375,12 +384,17 @@ var PENDING_SYNC_KEY = "inventory_pending_sync";
 
 try {
   logs = JSON.parse(localStorage.getItem("logs") || "[]");
+  if (!Array.isArray(logs)) logs = [];
 } catch(e) {
   logs = [];
 }
 
 function getDriveUrl() {
-  return (localStorage.getItem(DRIVE_URL_KEY) || "").trim();
+  try {
+    return (localStorage.getItem(DRIVE_URL_KEY) || "").trim();
+  } catch(e) {
+    return "";
+  }
 }
 
 function updateDriveBadge() {
@@ -388,6 +402,8 @@ function updateDriveBadge() {
   var badge = document.getElementById("driveBadge");
   var bar = document.getElementById("driveBar");
   var input = document.getElementById("driveUrlInput");
+  var settings = document.getElementById("driveSettings");
+
   if (input) input.value = url;
 
   if (!navigator.onLine) {
@@ -396,30 +412,45 @@ function updateDriveBadge() {
   } else {
     bar.classList.remove("is-offline");
     if (url) {
-      var pending = localStorage.getItem(PENDING_SYNC_KEY) === "1";
-      badge.textContent = pending ? "🟢 Online | ⏳ Syncing Drive..." : "🟢 Online | ☁️ Drive: Connected";
+      var pending = false;
+      try { pending = localStorage.getItem(PENDING_SYNC_KEY) === "1"; } catch(e) {}
+      badge.textContent = pending ? "🟢 Online | ⏳ Sync Pending..." : "🟢 Online | ☁️ Drive: Connected";
     } else {
-      badge.textContent = "🟢 Online | 📱 Mobile Storage ON";
+      badge.textContent = "🟢 Online | ☁️ Drive: Not Connected";
     }
+  }
+
+  // Agar Drive URL abhi tak save nahi hai toh settings khuli dikhao
+  if (settings && !url && settings.dataset.userClosed !== "1") {
+    settings.style.display = "block";
   }
 }
 
 window.addEventListener("online", function() {
   updateDriveBadge();
-  if (localStorage.getItem(PENDING_SYNC_KEY) === "1" && getDriveUrl()) {
-    syncToDrive(true);
-  }
+  try {
+    if (localStorage.getItem(PENDING_SYNC_KEY) === "1" && getDriveUrl()) {
+      syncToDrive(true);
+    }
+  } catch(e) {}
 });
 window.addEventListener("offline", updateDriveBadge);
 
 function toggleDriveSettings() {
   var el = document.getElementById("driveSettings");
-  el.style.display = el.style.display === "block" ? "none" : "block";
+  if (!el) return;
+  if (el.style.display === "none") {
+    el.style.display = "block";
+    el.dataset.userClosed = "0";
+  } else {
+    el.style.display = "none";
+    el.dataset.userClosed = "1";
+  }
 }
 
 function saveDriveUrl() {
   var url = document.getElementById("driveUrlInput").value.trim();
-  localStorage.setItem(DRIVE_URL_KEY, url);
+  try { localStorage.setItem(DRIVE_URL_KEY, url); } catch(e) {}
   updateDriveBadge();
   var msg = document.getElementById("driveMsg");
   if (url) {
@@ -434,29 +465,29 @@ function syncToDrive(showMsg) {
   var url = getDriveUrl();
   var msg = document.getElementById("driveMsg");
   if (!url) {
-    if (showMsg) msg.textContent = "⚠️ Pehle Google Drive URL paste karein.";
+    if (showMsg && msg) msg.textContent = "⚠️ Pehle Google Drive URL paste karein.";
     return;
   }
   if (!navigator.onLine) {
-    localStorage.setItem(PENDING_SYNC_KEY, "1");
+    try { localStorage.setItem(PENDING_SYNC_KEY, "1"); } catch(e) {}
     updateDriveBadge();
-    if (showMsg) msg.textContent = "📴 Abhi offline hain. Internet aane par auto-sync ho jayega.";
+    if (showMsg && msg) msg.textContent = "📴 Abhi offline hain. Internet aane par auto-sync ho jayega.";
     return;
   }
-  if (showMsg) msg.textContent = "⏳ Google Drive par sync ho raha hai...";
+  if (showMsg && msg) msg.textContent = "⏳ Google Drive par sync ho raha hai...";
   fetch(url, {
     method: "POST",
     mode: "no-cors",
     headers: { "Content-Type": "text/plain" },
     body: JSON.stringify({ logs: logs })
   }).then(function() {
-    localStorage.removeItem(PENDING_SYNC_KEY);
+    try { localStorage.removeItem(PENDING_SYNC_KEY); } catch(e) {}
     updateDriveBadge();
-    if (showMsg) msg.textContent = "✅ Google Drive mein save ho gaya (" + new Date().toLocaleTimeString() + ")";
+    if (showMsg && msg) msg.textContent = "✅ Google Drive mein save ho gaya (" + new Date().toLocaleTimeString() + ")";
   }).catch(function() {
-    localStorage.setItem(PENDING_SYNC_KEY, "1");
+    try { localStorage.setItem(PENDING_SYNC_KEY, "1"); } catch(e) {}
     updateDriveBadge();
-    if (showMsg) msg.textContent = "⚠️ Drive sync fail (data mobile storage mein safe hai)";
+    if (showMsg && msg) msg.textContent = "⚠️ Drive sync fail (data mobile storage mein safe hai)";
   });
 }
 
@@ -493,8 +524,9 @@ function getStockMap(excludeId) {
   var s = {};
   logs.forEach(function(l) {
     if (excludeId && l.id === excludeId) return;
-    var k = l.party + "|" + l.product.trim().toLowerCase() + "|" + l.location;
-    if (!s[k]) s[k] = { party: l.party, product: l.product.trim(), location: l.location, qty: 0 };
+    var prod = (l.product || "").trim();
+    var k = l.party + "|" + prod.toLowerCase() + "|" + l.location;
+    if (!s[k]) s[k] = { party: l.party, product: prod, location: l.location, qty: 0 };
     if (l.action === "in") s[k].qty += Number(l.cartons);
     else s[k].qty -= Number(l.cartons);
   });
@@ -677,4 +709,71 @@ function restoreBackup(event) {
         alert("Backup file sahi nahi hai");
       }
     } catch(err) {
-      
+      alert("File read karne mein masla aaya");
+    }
+    event.target.value = "";
+  };
+  reader.readAsText(file);
+}
+
+function render() {
+  var fParty = document.getElementById("filterParty").value;
+  var fLoc = document.getElementById("filterLocation").value;
+  var fSearch = document.getElementById("filterSearch").value.trim().toLowerCase();
+
+  var s = getStockMap();
+  var html = "<table><tr><th>Party</th><th>Location</th><th>Product</th><th>Qty</th></tr>";
+  var count = 0;
+  var totalCartons = 0;
+
+  for (var key in s) {
+    var item = s[key];
+    if (item.qty === 0) continue;
+    if (fParty && item.party !== fParty) continue;
+    if (fLoc && item.location !== fLoc) continue;
+    if (fSearch && item.product.toLowerCase().indexOf(fSearch) === -1) continue;
+
+    count++;
+    totalCartons += item.qty;
+    var qtyStyle = item.qty < 0 ? "color:#c62828;" : "";
+    html += "<tr><td>" + item.party + "</td><td>" + item.location + "</td><td>" + item.product + "</td><td style='" + qtyStyle + "'><b>" + item.qty + "</b></td></tr>";
+  }
+  html += "</table>";
+
+  var totalBar = document.getElementById("totalBar");
+  if (count) {
+    document.getElementById("stock").innerHTML = html;
+    totalBar.style.display = "flex";
+    totalBar.innerHTML = "<span>Items: " + count + "</span><span>Total Cartons: " + totalCartons + "</span>";
+  } else {
+    document.getElementById("stock").innerHTML = "<div class='empty'>Stock khali hai</div>";
+    totalBar.style.display = "none";
+  }
+
+  var hEl = document.getElementById("history");
+  if (!logs.length) {
+    hEl.innerHTML = "<div class='empty'>Koi entry nahi hai</div>";
+    return;
+  }
+
+  var hHtml = "<table><tr><th>Party / Product</th><th>Loc</th><th>Qty</th><th>Action</th></tr>";
+  for (var i = logs.length - 1; i >= 0; i--) {
+    var l = logs[i];
+    var cls = l.action === "in" ? "badge-in" : "badge-out";
+    var sign = l.action === "in" ? "+" : "-";
+    hHtml += "<tr>";
+    hHtml += "<td><b>" + l.product + "</b><br><span style='font-size:11px;color:#616e7c'>" + l.party + " • " + (l.time || "") + "</span></td>";
+    hHtml += "<td>" + l.location + "</td>";
+    hHtml += "<td class='" + cls + "'>" + sign + l.cartons + "</td>";
+    hHtml += "<td class='action-btns'><button type='button' class='btn-edit' onclick='editEntry(" + l.id + ")'>Edit</button><button type='button' class='btn-del' onclick='deleteEntry(" + l.id + ")'>Del</button></td>";
+    hHtml += "</tr>";
+  }
+  hHtml += "</table>";
+  hEl.innerHTML = hHtml;
+}
+
+updateDriveBadge();
+render();
+</script>
+</body>
+</html>
