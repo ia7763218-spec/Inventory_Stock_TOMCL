@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Inventory Stock Tracker</title>
+<meta name="theme-color" content="#0a7a42">
+<link id="manifest-link" rel="manifest">
 <style>
   :root {
     --primary: #0a7a42;
@@ -33,6 +35,7 @@
     justify-content: space-between;
     align-items: center;
     gap: 8px;
+    flex-wrap: wrap;
   }
   h3 {
     color: var(--primary-dark);
@@ -63,6 +66,10 @@
     margin-bottom: 14px;
     font-size: 13px;
   }
+  .drive-bar.is-offline {
+    background: #fff4e5;
+    border-color: #ffcc80;
+  }
   .drive-bar-header {
     display: flex;
     justify-content: space-between;
@@ -70,6 +77,9 @@
     cursor: pointer;
     font-weight: 600;
     color: #0d47a1;
+  }
+  .drive-bar.is-offline .drive-bar-header {
+    color: #e65100;
   }
   .drive-settings {
     display: none;
@@ -217,18 +227,18 @@
   </div>
 </h2>
 
-<div class="drive-bar">
+<div class="drive-bar" id="driveBar">
   <div class="drive-bar-header" onclick="toggleDriveSettings()">
-    <span id="driveBadge">📱 Mobile Storage: ON | ☁️ Google Drive: Not Connected</span>
-    <span style="font-size:12px;text-decoration:underline">Connect / Settings</span>
+    <span id="driveBadge">📱 Offline Ready | ☁️ Drive: Not Connected</span>
+    <span style="font-size:12px;text-decoration:underline">Settings</span>
   </div>
   <div class="drive-settings" id="driveSettings">
     <label for="driveUrlInput">Google Apps Script Web App URL (Drive Sync):</label>
     <input id="driveUrlInput" placeholder="https://script.google.com/macros/s/.../exec">
     <div class="row">
-      <div><button type="button" class="btn-drive" onclick="saveDriveUrl()">Save & Connect Drive</button></div>
+      <div><button type="button" class="btn-drive" onclick="saveDriveUrl()">Save & Connect</button></div>
       <div><button type="button" class="btn-drive" style="background:#0a7a42" onclick="syncToDrive(true)">Sync Now</button></div>
-      <div><button type="button" class="btn-drive" style="background:#616e7c" onclick="loadFromDrive()">Load from Drive</button></div>
+      <div><button type="button" class="btn-drive" style="background:#616e7c" onclick="loadFromDrive()">Load</button></div>
     </div>
     <div id="driveMsg" style="font-size:12px;color:#0d47a1;margin-top:6px"></div>
   </div>
@@ -354,13 +364,14 @@
 </div>
 
 <div class="note">
-  Mobile Storage hamesha ON hai. Google Drive URL connect karne par har save/edit/delete Drive mein bhi auto-sync hoga.
+  Offline Mode Active: Internet band hone par bhi data mobile mein save hoga aur internet aane par Google Drive se auto-sync ho jayega.
 </div>
 
 <script>
 var logs = [];
 var editingId = null;
 var DRIVE_URL_KEY = "inventory_drive_url";
+var PENDING_SYNC_KEY = "inventory_pending_sync";
 
 try {
   logs = JSON.parse(localStorage.getItem("logs") || "[]");
@@ -375,14 +386,31 @@ function getDriveUrl() {
 function updateDriveBadge() {
   var url = getDriveUrl();
   var badge = document.getElementById("driveBadge");
+  var bar = document.getElementById("driveBar");
   var input = document.getElementById("driveUrlInput");
   if (input) input.value = url;
-  if (url) {
-    badge.textContent = "📱 Mobile Storage: ON | ☁️ Google Drive: Connected";
+
+  if (!navigator.onLine) {
+    bar.classList.add("is-offline");
+    badge.textContent = "📴 Offline Mode (Mobile Storage ON)";
   } else {
-    badge.textContent = "📱 Mobile Storage: ON | ☁️ Google Drive: Not Connected";
+    bar.classList.remove("is-offline");
+    if (url) {
+      var pending = localStorage.getItem(PENDING_SYNC_KEY) === "1";
+      badge.textContent = pending ? "🟢 Online | ⏳ Syncing Drive..." : "🟢 Online | ☁️ Drive: Connected";
+    } else {
+      badge.textContent = "🟢 Online | 📱 Mobile Storage ON";
+    }
   }
 }
+
+window.addEventListener("online", function() {
+  updateDriveBadge();
+  if (localStorage.getItem(PENDING_SYNC_KEY) === "1" && getDriveUrl()) {
+    syncToDrive(true);
+  }
+});
+window.addEventListener("offline", updateDriveBadge);
 
 function toggleDriveSettings() {
   var el = document.getElementById("driveSettings");
@@ -404,11 +432,17 @@ function saveDriveUrl() {
 
 function syncToDrive(showMsg) {
   var url = getDriveUrl();
+  var msg = document.getElementById("driveMsg");
   if (!url) {
-    if (showMsg) document.getElementById("driveMsg").textContent = "⚠️ Pehle Google Drive URL paste karein.";
+    if (showMsg) msg.textContent = "⚠️ Pehle Google Drive URL paste karein.";
     return;
   }
-  var msg = document.getElementById("driveMsg");
+  if (!navigator.onLine) {
+    localStorage.setItem(PENDING_SYNC_KEY, "1");
+    updateDriveBadge();
+    if (showMsg) msg.textContent = "📴 Abhi offline hain. Internet aane par auto-sync ho jayega.";
+    return;
+  }
   if (showMsg) msg.textContent = "⏳ Google Drive par sync ho raha hai...";
   fetch(url, {
     method: "POST",
@@ -416,8 +450,12 @@ function syncToDrive(showMsg) {
     headers: { "Content-Type": "text/plain" },
     body: JSON.stringify({ logs: logs })
   }).then(function() {
+    localStorage.removeItem(PENDING_SYNC_KEY);
+    updateDriveBadge();
     if (showMsg) msg.textContent = "✅ Google Drive mein save ho gaya (" + new Date().toLocaleTimeString() + ")";
   }).catch(function() {
+    localStorage.setItem(PENDING_SYNC_KEY, "1");
+    updateDriveBadge();
     if (showMsg) msg.textContent = "⚠️ Drive sync fail (data mobile storage mein safe hai)";
   });
 }
@@ -427,6 +465,10 @@ function loadFromDrive() {
   var msg = document.getElementById("driveMsg");
   if (!url) {
     msg.textContent = "⚠️ Pehle Google Drive URL paste karein.";
+    return;
+  }
+  if (!navigator.onLine) {
+    msg.textContent = "📴 Offline hain — Drive se load karne ke liye internet on karein.";
     return;
   }
   msg.textContent = "⏳ Google Drive se data load ho raha hai...";
@@ -500,7 +542,7 @@ function saveEntry() {
     }
     saveLogs();
     syncToDrive(false);
-    statusEl.textContent = "✅ Entry update ho gayi!" + (getDriveUrl() ? " (Drive sync sent)" : "");
+    statusEl.textContent = "✅ Entry update ho gayi!" + (navigator.onLine && getDriveUrl() ? " (Drive sync sent)" : " (Offline saved)");
     cancelEdit(true);
   } else {
     var entry = {
@@ -515,7 +557,7 @@ function saveEntry() {
     logs.push(entry);
     saveLogs();
     syncToDrive(false);
-    statusEl.textContent = "✅ Entry save ho gayi (" + entry.time + ")" + (getDriveUrl() ? " + Drive sync sent" : "");
+    statusEl.textContent = "✅ Entry save ho gayi (" + entry.time + ")" + (navigator.onLine && getDriveUrl() ? " + Drive sync" : " (Offline saved)");
     document.getElementById("product").value = "";
     document.getElementById("cartons").value = "";
   }
@@ -635,75 +677,4 @@ function restoreBackup(event) {
         alert("Backup file sahi nahi hai");
       }
     } catch(err) {
-      alert("File read karne mein masla aaya");
-    }
-    event.target.value = "";
-  };
-  reader.readAsText(file);
-}
-
-function render() {
-  var fParty = document.getElementById("filterParty").value;
-  var fLoc = document.getElementById("filterLocation").value;
-  var fSearch = document.getElementById("filterSearch").value.trim().toLowerCase();
-
-  var s = getStockMap();
-  var html = "<table><tr><th>Party</th><th>Location</th><th>Product</th><th>Qty</th></tr>";
-  var count = 0;
-  var totalCartons = 0;
-
-  for (var key in s) {
-    var item = s[key];
-    if (item.qty === 0) continue;
-    if (fParty && item.party !== fParty) continue;
-    if (fLoc && item.location !== fLoc) continue;
-    if (fSearch && item.product.toLowerCase().indexOf(fSearch) === -1) continue;
-
-    count++;
-    totalCartons += item.qty;
-    var qtyStyle = item.qty < 0 ? "color:#c62828;" : "";
-    html += "<tr><td>" + item.party + "</td><td>" + item.location + "</td><td>" + item.product + "</td><td style='" + qtyStyle + "'><b>" + item.qty + "</b></td></tr>";
-  }
-  html += "</table>";
-
-  var totalBar = document.getElementById("totalBar");
-  if (count) {
-    document.getElementById("stock").innerHTML = html;
-    totalBar.style.display = "flex";
-    totalBar.innerHTML = "<span>Items: " + count + "</span><span>Total Cartons: " + totalCartons + "</span>";
-  } else {
-    document.getElementById("stock").innerHTML = "<div class='empty'>Koi matching stock nahi hai</div>";
-    totalBar.style.display = "none";
-  }
-
-  if (!logs.length) {
-    document.getElementById("history").innerHTML = "<div class='empty'>Koi entry nahi hai</div>";
-    return;
-  }
-  var hHtml = "<table><tr><th>Time / Party</th><th>Item</th><th>Qty</th><th>Edit / Del</th></tr>";
-  var allReversed = logs.slice().reverse();
-  allReversed.forEach(function(l) {
-    var isIn = l.action === "in";
-    var sign = isIn ? "+" : "-";
-    var cls = isIn ? "badge-in" : "badge-out";
-    var idVal = l.id || 0;
-    var timeLabel = (l.time || "-") + (l.editedTime ? " <br><span style='color:#1565c0'>(Edited)</span>" : "");
-    hHtml += "<tr>" +
-      "<td><small style='color:#616e7c'>" + timeLabel + "</small><br><b>" + l.party + "</b> (" + l.location + ")</td>" +
-      "<td>" + l.product + "</td>" +
-      "<td class='" + cls + "'>" + sign + l.cartons + "</td>" +
-      "<td><div class='action-btns'>" +
-        (idVal ? "<button class='btn-edit' type='button' onclick='editEntry(" + idVal + ")'>Edit</button>" : "") +
-        (idVal ? "<button class='btn-del' type='button' onclick='deleteEntry(" + idVal + ")'>X</button>" : "-") +
-      "</div></td>" +
-      "</tr>";
-  });
-  hHtml += "</table>";
-  document.getElementById("history").innerHTML = hHtml;
-}
-
-updateDriveBadge();
-render();
-</script>
-</body>
-</html>
+      
