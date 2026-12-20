@@ -3,274 +3,600 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TOMCL_INVENTORY_SYSTEM</title>
+  <title>TOMCL Inventory Stock</title>
   <style>
     :root {
-      --bg: #f3f5f7;
-      --card: #ffffff;
-      --text: #111827;
-      --muted: #6b7280;
-      --line: #e5e7eb;
-      --accent: #0f766e;
-      --accent-dark: #115e59;
-      --danger: #b91c1c;
+      --brand: #0f6b3a;
+      --brand-2: #15803d;
+      --brand-soft: #ecfdf5;
+      --bg: #f4f7f5;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --ink: #0f172a;
+      --muted: #526071;
+      --line: #dbe4df;
+      --blue: #1d4ed8;
+      --red: #b91c1c;
+      --warn-bg: #fffbeb;
+      --warn-ink: #92400e;
+      --radius: 14px;
+      --shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
     }
     * { box-sizing: border-box; }
     body {
-      font-family: Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
       margin: 0;
-      padding: 14px;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
     }
-    .wrap { max-width: 960px; margin: 0 auto; }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 12px;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
-    }
-    h2, h3 { margin: 0 0 8px; }
-    .muted { color: var(--muted); font-size: 13px; }
-    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
-    input, button {
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid #cbd5e1;
-      font-size: 14px;
-      width: 100%;
-    }
-    button {
-      background: var(--accent);
+
+    /* Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: linear-gradient(135deg, var(--brand) 0%, var(--brand-2) 100%);
       color: #fff;
-      border: none;
-      font-weight: 600;
-      cursor: pointer;
+      padding: 12px 16px;
+      box-shadow: 0 4px 16px rgba(15, 107, 58, 0.22);
     }
-    button:hover { background: var(--accent-dark); }
-    button.gray { background: #475569; width: auto; }
-    button.red { background: var(--danger); width: auto; }
-    .table-wrap { overflow-x: auto; margin-top: 10px; }
-    table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    th, td { border-bottom: 1px solid var(--line); padding: 8px; text-align: left; white-space: nowrap; }
-    th { background: #f8fafc; }
-    .badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      background: #dcfce7;
-      color: #166534;
+    .topbar-inner {
+      max-width: 960px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
     }
-    @media (max-width: 600px) {
-      .row button { width: 100%; }
+    .brand-title { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: 0.2px; }
+    .brand-sub { display: flex; align-items: center; gap: 8px; font-size: 12px; opacity: 0.95; margin-top: 2px; }
+    .role-pill {
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.28);
+      padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 11px;
+    }
+
+    .net-strip {
+      background: #e6f4ec; color: var(--brand);
+      border-bottom: 1px solid var(--line);
+      font-size: 12px; font-weight: 600; text-align: center; padding: 6px 12px;
+    }
+    .net-strip.offline { background: var(--warn-bg); color: var(--warn-ink); border-bottom-color: #fde68a; }
+
+    /* Layout */
+    .wrap { max-width: 960px; margin: 0 auto; padding: 14px; }
+    .kpis {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px;
+    }
+    .kpi {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 12px 14px; box-shadow: var(--shadow);
+    }
+    .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); font-weight: 700; }
+    .kpi-val { font-size: 22px; font-weight: 800; color: var(--brand); margin-top: 4px; font-variant-numeric: tabular-nums; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 14px; margin-bottom: 12px; box-shadow: var(--shadow);
+    }
+    .card-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .card-title { margin: 0; font-size: 14px; font-weight: 800; color: var(--brand); }
+
+    /* Controls */
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    input, select {
+      width: 100%; padding: 10px 11px;
+      border: 1px solid #cbd5e1; border-radius: 10px;
+      font-size: 13px; background: #fff; color: var(--ink);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input:focus, select:focus {
+      outline: none; border-color: var(--brand-2); box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.14);
+    }
+    .btn {
+      border: 0; border-radius: 10px; padding: 9px 13px; font-size: 12.5px; font-weight: 700;
+      color: #fff; background: var(--brand-2); cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:hover { filter: brightness(0.96); }
+    .btn.blue { background: var(--blue); }
+    .btn.red { background: var(--red); }
+    .btn.ghost { background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.32); }
+    .btn.soft { background: var(--brand-soft); color: var(--brand); border: 1px solid #bbf7d0; }
+    .btn.light { background: #eef2f6; color: var(--ink); }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      background: var(--brand); color: #fff; text-align: left; padding: 9px 10px;
+      font-size: 12px; letter-spacing: 0.2px; white-space: nowrap;
+    }
+    td { padding: 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: var(--surface-2); }
+    .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
+    .qty-pos { color: var(--brand-2); }
+    .meta { color: var(--muted); font-size: 11.5px; line-height: 1.4; margin-top: 3px; }
+    .empty { text-align: center; color: var(--muted); padding: 18px; }
+
+    .footer-note { text-align: center; color: var(--muted); font-size: 12px; padding: 6px 0 28px; }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58); backdrop-filter: blur(2px);
+      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 60;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: var(--surface); border-radius: 16px; width: 100%; max-width: 540px;
+      max-height: 90vh; overflow: auto; padding: 18px; box-shadow: 0 24px 60px rgba(0,0,0,0.22);
+    }
+    .section-box { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-top: 12px; background: var(--surface-2); }
+    .hidden { display: none !important; }
+
+    @media (max-width: 720px) {
+      .grid-4 { grid-template-columns: 1fr 1fr; }
+      .kpis { grid-template-columns: 1fr 1fr; }
+      .kpis .kpi:last-child { grid-column: span 2; }
+    }
+    @media (max-width: 480px) {
+      .grid-4, .grid-2 { grid-template-columns: 1fr; }
+      .topbar-inner .actions { width: 100%; justify-content: flex-end; }
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="card row">
+  <header class="topbar">
+    <div class="topbar-inner">
       <div>
-        <h2>TOMCL_INVENTORY_SYSTEM</h2>
-        <div class="muted">Table: public.inventory_transactions</div>
+        <h1 class="brand-title">TOMCL Inventory Stock</h1>
+        <div class="brand-sub">
+          <span id="userTag">Guest</span>
+          <span id="roleBadge" class="role-pill">Offline Cache</span>
+        </div>
       </div>
-      <div id="who" class="muted"></div>
-    </div>
-
-    <div id="login-card" class="card">
-      <h3>Login</h3>
-      <div class="grid">
-        <input id="email" type="email" value="ik6653264@gmail.com" placeholder="Email" />
-        <input id="password" type="password" placeholder="Password" />
-        <button onclick="login()">Sign In</button>
-      </div>
-      <div class="muted" style="margin-top:8px;">
-        Admin apna email aur password daal kar login karein. Baaki staff apne alag email aur password se login karenge.
+      <div class="actions">
+        <button id="syncBtn" class="btn ghost" type="button">Sync Now</button>
+        <button id="settingsBtn" class="btn ghost" type="button">Settings</button>
       </div>
     </div>
+  </header>
 
-    <div id="app-card" style="display:none;">
-      <div class="card">
-        <h3>Add Inventory Entry</h3>
-        <div class="grid">
-          <input id="custom-time" type="text" placeholder="Time (optional, auto if blank)" />
-          <button onclick="addEntry()">Save Entry</button>
+  <div id="netBar" class="net-strip">Checking connection...</div>
+
+  <main class="wrap">
+    <!-- KPIs -->
+    <section class="kpis">
+      <div class="kpi">
+        <div class="kpi-label">Items</div>
+        <div id="sumItems" class="kpi-val">0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Total Cartons</div>
+        <div id="sumCartons" class="kpi-val">0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Pending Sync</div>
+        <div id="sumQueue" class="kpi-val">0</div>
+      </div>
+    </section>
+
+    <!-- Summary -->
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">Stock Summary</h2>
+        <div class="actions" style="flex:1; max-width:340px;">
+          <input id="searchInput" type="search" placeholder="Search party, freezer, product..." />
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Party</th>
+              <th>Location</th>
+              <th>Product</th>
+              <th style="text-align:right;">Qty</th>
+            </tr>
+          </thead>
+          <tbody id="summaryBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Add / Edit -->
+    <section class="card">
+      <div class="card-head">
+        <h2 id="formTitle" class="card-title">Add Entry</h2>
+        <button id="cancelEditBtn" class="btn light hidden" type="button">Cancel Edit</button>
+      </div>
+      <div class="grid-4">
+        <input id="fParty" placeholder="Party (e.g. Jahan Saderat Sina)" />
+        <input id="fLoc" placeholder="Location (e.g. Freezer 4)" />
+        <input id="fProduct" placeholder="Product (e.g. Frozen beef boneless)" />
+        <input id="fQty" type="number" step="any" placeholder="Qty (e.g. 45)" />
+      </div>
+      <div class="actions" style="margin-top:10px;">
+        <button id="saveEntryBtn" class="btn" type="button">Save Entry</button>
+        <button id="exportCsvBtn" class="btn soft" type="button">Export CSV</button>
+      </div>
+    </section>
+
+    <!-- Entries -->
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">All Saved Entries (Edit / Delete)</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Party / Product</th>
+              <th>Loc</th>
+              <th style="text-align:right;">Qty</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="entriesBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div id="statusNote" class="footer-note">
+      Offline Mode Active: Har entry ke sath login email aur waqt save hota hai.
+    </div>
+  </main>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="card-head">
+        <h2 id="modalTitle" class="card-title">Settings & Access</h2>
+        <button id="closeModalBtn" class="btn light" type="button">Close</button>
+      </div>
+
+      <div class="section-box">
+        <div class="card-head"><span class="card-title">Account Login</span></div>
+        <div class="grid-2">
+          <input id="loginEmail" type="email" placeholder="Email" value="ik6653264@gmail.com" />
+          <input id="loginPass" type="password" placeholder="Password" />
+        </div>
+        <div class="actions" style="margin-top:10px;">
+          <button id="loginBtn" class="btn" type="button">Sign In</button>
+          <button id="logoutBtn" class="btn red hidden" type="button">Logout</button>
         </div>
       </div>
 
-      <div class="card">
-        <div class="row">
-          <h3 style="margin:0;">All Records</h3>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="gray" onclick="loadRows()">Refresh</button>
-            <button class="gray" onclick="exportCsv()">Export CSV</button>
-            <button class="red" onclick="logout()">Logout</button>
-          </div>
+      <div id="adminSection" class="section-box hidden">
+        <div class="card-head"><span class="card-title">Admin Controls (Supabase)</span></div>
+        <div class="grid-2">
+          <input id="cfgUrl" placeholder="Supabase URL" />
+          <input id="cfgAdminEmail" placeholder="Admin Email" />
         </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Time</th>
-                <th>Created By</th>
-                <th id="action-head" style="display:none;">Action</th>
-              </tr>
-            </thead>
-            <tbody id="tbody"></tbody>
-          </table>
+        <input id="cfgKey" placeholder="Supabase anon / publishable key" style="margin-top:8px;" />
+        <div class="actions" style="margin-top:10px;">
+          <button id="saveCfgBtn" class="btn" type="button">Save Config</button>
+        </div>
+
+        <hr style="margin:14px 0; border:0; border-top:1px solid var(--line);" />
+        <div class="card-head"><span class="card-title">Team Access (Add Staff)</span></div>
+        <div class="grid-2">
+          <input id="newStaffEmail" type="email" placeholder="Staff Email" />
+          <input id="newStaffPass" type="password" placeholder="Password (min 6 chars)" />
+        </div>
+        <div class="actions" style="margin-top:10px;">
+          <button id="createStaffBtn" class="btn blue" type="button">Create Staff User</button>
+        </div>
+        <div class="meta">
+          Note: Browser `anon` key se naya user banana Supabase Auth Sign-Up setting par depend karta hai; warna Supabase Dashboard &gt; Authentication &gt; Users mein add karein.
         </div>
       </div>
-    </div>
 
-    <div id="status" class="card muted">Ready.</div>
+      <div id="modalMsg" class="meta" style="margin-top:10px;"></div>
+    </div>
   </div>
 
   <script type="module">
     import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-    const ADMIN_EMAIL = "ik6653264@gmail.com";
-    const ADMIN_PASS = "TOMCL@786";
-    const SUPABASE_URL = "https://juxezwdknugssqirbwcb.supabase.co";
-    const SUPABASE_ANON_KEY = "YAHAN_APNI_ANON_KEY_PASTE_KARO";
-
-    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    let currentEmail = "";
-    let rows = [];
-
-    window.login = async () => {
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
-
-      if (!password) return setStatus("Password daalein.");
-
-      // Admin shortcut login: agar email aapki ho aur password TOMCL@786 ho
-      if (email.toLowerCase() === ADMIN_EMAIL.toLowerCase() && password === ADMIN_PASS) {
-        setStatus("Admin login...");
-        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-        if (!error && data.user) {
-          currentEmail = data.user.email || ADMIN_EMAIL;
-          showApp();
-          await loadRows();
-          return;
-        }
-        // Agar Supabase Auth mein abhi user nahi bana ya password alag hai to bhi UI khol dein
-        currentEmail = ADMIN_EMAIL;
-        showApp();
-        setStatus("Admin UI opened. Note: Supabase data dekhne/save karne ke liye apni sahi ANON key aur Auth user/password check karein.");
-        await loadRows();
-        return;
-      }
-
-      if (!email) return setStatus("Email aur password dono daalein.");
-      setStatus("Signing in...");
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) return setStatus("Login error: " + error.message);
-      currentEmail = data.user?.email || email;
-      showApp();
-      await loadRows();
+    const DEFAULT_CFG = {
+      url: "https://juxezwdknugssqirbwcb.supabase.co",
+      key: "",
+      adminEmail: "ik6653264@gmail.com"
     };
 
-    window.logout = async () => {
-      await supabase.auth.signOut();
-      rows = [];
-      currentEmail = "";
-      document.getElementById("app-card").style.display = "none";
-      document.getElementById("login-card").style.display = "block";
-      document.getElementById("who").textContent = "";
-      setStatus("Logged out.");
-    };
+    const LS_ENTRIES = "tomcl_entries_v1";
+    const LS_QUEUE = "tomcl_queue_v1";
+    const LS_CFG = "tomcl_cfg_v1";
 
-    window.loadRows = async () => {
-      setStatus("Loading...");
-      const { data, error } = await supabase
-        .from("inventory_transactions")
-        .select("id, time, created_by")
-        .order("id", { ascending: false });
-      if (error) return setStatus("Load error: " + error.message);
-      rows = data || [];
-      renderTable();
-      setStatus(`Loaded ${rows.length} record(s).`);
-    };
+    let cfg = { ...DEFAULT_CFG, ...JSON.parse(localStorage.getItem(LS_CFG) || "{}") };
+    let entries = JSON.parse(localStorage.getItem(LS_ENTRIES) || "[]");
+    let queue = JSON.parse(localStorage.getItem(LS_QUEUE) || "[]");
+    let sessionUser = null;
+    let editingId = null;
+    let filterText = "";
+    let sb = null;
 
-    function renderTable() {
-      const isAdmin = currentEmail.toLowerCase() === ADMIN_EMAIL.toLowerCase();
-      document.getElementById("action-head").style.display = isAdmin ? "table-cell" : "none";
-      document.getElementById("tbody").innerHTML = rows.map(r => `
-        <tr>
-          <td>${escapeHtml(r.id ?? "")}</td>
-          <td>${escapeHtml(r.time ?? "")}</td>
-          <td>${escapeHtml(r.created_by ?? "")}</td>
-          ${isAdmin ? `<td><button class="red" onclick="deleteRow(${r.id})">Delete</button></td>` : ""}
-        </tr>
-      `).join("");
+    function initSupabase() {
+      sb = (cfg.url && cfg.key) ? createClient(cfg.url, cfg.key) : null;
     }
 
-    window.addEntry = async () => {
-      const customTime = document.getElementById("custom-time").value.trim();
-      const payload = {
-        id: Date.now(),
-        time: customTime || new Date().toLocaleString(),
-        created_by: currentEmail
-      };
-      setStatus("Saving...");
-      const { error } = await supabase.from("inventory_transactions").insert(payload);
-      if (error) return setStatus("Save error: " + error.message);
-      document.getElementById("custom-time").value = "";
-      await loadRows();
-      setStatus("Entry saved.");
+    function isAdmin() {
+      return Boolean(sessionUser?.email && cfg.adminEmail &&
+        sessionUser.email.toLowerCase() === cfg.adminEmail.toLowerCase());
+    }
+
+    function saveLocal() {
+      localStorage.setItem(LS_ENTRIES, JSON.stringify(entries));
+      localStorage.setItem(LS_QUEUE, JSON.stringify(queue));
+    }
+
+    function fmtNow() {
+      return new Date().toLocaleString("en-US", { hour12: true });
+    }
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+      }[c]));
+    }
+
+    function updateNetBar() {
+      const online = navigator.onLine;
+      const bar = document.getElementById("netBar");
+      bar.textContent = online ? "Online • Cloud Sync Ready" : "No internet connection";
+      bar.className = online ? "net-strip" : "net-strip offline";
+      document.getElementById("statusNote").textContent = online
+        ? `Online Mode: ${queue.length} pending sync item(s).`
+        : "Offline Mode Active: Har entry ke sath login email aur waqt save hota hai.";
+    }
+
+    function matchesFilter(e) {
+      if (!filterText) return true;
+      const q = filterText.toLowerCase();
+      return [e.party, e.location, e.product, e.created_by].some(v => String(v || "").toLowerCase().includes(q));
+    }
+
+    function render() {
+      document.getElementById("userTag").textContent = sessionUser ? sessionUser.email : "Guest";
+      document.getElementById("roleBadge").textContent = sessionUser ? (isAdmin() ? "ADMIN" : "STAFF") : "Offline Cache";
+      document.getElementById("logoutBtn").classList.toggle("hidden", !sessionUser);
+      document.getElementById("adminSection").classList.toggle("hidden", !isAdmin());
+      document.getElementById("sumQueue").textContent = String(queue.length);
+
+      const visible = entries.filter(matchesFilter);
+
+      const map = new Map();
+      let totalCartons = 0;
+      for (const e of visible) {
+        const qty = Number(e.qty) || 0;
+        totalCartons += qty;
+        const k = `${e.party}||${e.location}||${e.product}`;
+        const cur = map.get(k) || { party: e.party, location: e.location, product: e.product, qty: 0 };
+        cur.qty += qty;
+        map.set(k, cur);
+      }
+      const groups = [...map.values()];
+      document.getElementById("sumItems").textContent = String(groups.length);
+      document.getElementById("sumCartons").textContent = String(totalCartons);
+
+      document.getElementById("summaryBody").innerHTML = groups.length ? groups.map(g => `
+        <tr>
+          <td style="font-weight:600;">${esc(g.party)}</td>
+          <td>${esc(g.location)}</td>
+          <td>${esc(g.product)}</td>
+          <td class="num">${esc(g.qty)}</td>
+        </tr>
+      `).join("") : `<tr><td colspan="4" class="empty">No matching items.</td></tr>`;
+
+      document.getElementById("entriesBody").innerHTML = visible.length ? visible.map(e => {
+        const canEdit = Boolean(sessionUser) || !cfg.key;
+        const canDelete = isAdmin() || !cfg.key;
+        return `
+          <tr>
+            <td>
+              <div style="font-weight:700;">${esc(e.party)}</div>
+              <div>${esc(e.product)}</div>
+              <div class="meta">
+                ${esc(e.created_by || "offline")} • ${esc(e.created_at || "")}
+                ${e.edited_by ? `<br/>Edited: ${esc(e.edited_by)} • ${esc(e.edited_at || "")}` : ""}
+              </div>
+            </td>
+            <td>${esc(e.location)}</td>
+            <td class="num qty-pos">${Number(e.qty) >= 0 ? "+" : ""}${esc(e.qty)}</td>
+            <td>
+              <div class="actions">
+                ${canEdit ? `<button class="btn blue" onclick="startEdit('${esc(e.id)}')">Edit</button>` : ""}
+                ${canDelete ? `<button class="btn red" onclick="delEntry('${esc(e.id)}')">Del</button>` : ""}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("") : `<tr><td colspan="4" class="empty">No saved entries.</td></tr>`;
+    }
+
+    async function syncQueue() {
+      if (!sb || !sessionUser || !navigator.onLine) return;
+      const remaining = [];
+      for (const item of queue) {
+        try {
+          if (item.op === "upsert") {
+            const { error } = await sb.from("inventory_transactions").upsert(item.row);
+            if (error) remaining.push(item);
+          } else if (item.op === "delete") {
+            const { error } = await sb.from("inventory_transactions").delete().eq("id", item.id);
+            if (error) remaining.push(item);
+          }
+        } catch {
+          remaining.push(item);
+        }
+      }
+      queue = remaining;
+      saveLocal();
+
+      const { data, error } = await sb.from("inventory_transactions").select("*").order("created_at", { ascending: false });
+      if (!error && Array.isArray(data) && data.length) {
+        entries = data;
+        saveLocal();
+      }
+      updateNetBar();
+      render();
+    }
+
+    window.startEdit = (id) => {
+      const e = entries.find(x => String(x.id) === String(id));
+      if (!e) return;
+      editingId = e.id;
+      document.getElementById("fParty").value = e.party || "";
+      document.getElementById("fLoc").value = e.location || "";
+      document.getElementById("fProduct").value = e.product || "";
+      document.getElementById("fQty").value = e.qty ?? "";
+      document.getElementById("formTitle").textContent = "Edit Entry";
+      document.getElementById("cancelEditBtn").classList.remove("hidden");
     };
 
-    window.deleteRow = async (id) => {
-      if (!confirm("Delete record #" + id + "?")) return;
-      setStatus("Deleting...");
-      const { error } = await supabase.from("inventory_transactions").delete().eq("id", id);
-      if (error) return setStatus("Delete error: " + error.message);
-      await loadRows();
-      setStatus("Deleted.");
+    window.delEntry = async (id) => {
+      if (!confirm("Delete this entry?")) return;
+      entries = entries.filter(x => String(x.id) !== String(id));
+      queue.push({ op: "delete", id });
+      saveLocal();
+      render();
+      await syncQueue();
     };
 
-    window.exportCsv = () => {
-      const lines = ["id,time,created_by", ...rows.map(r => `${r.id},"${String(r.time || "").replaceAll('"', '""')}","${String(r.created_by || "").replaceAll('"', '""')}"`)];
+    document.getElementById("cancelEditBtn").onclick = () => {
+      editingId = null;
+      document.getElementById("formTitle").textContent = "Add Entry";
+      document.getElementById("cancelEditBtn").classList.add("hidden");
+      ["fParty","fLoc","fProduct","fQty"].forEach(id => document.getElementById(id).value = "");
+    };
+
+    document.getElementById("saveEntryBtn").onclick = async () => {
+      const party = document.getElementById("fParty").value.trim();
+      const location = document.getElementById("fLoc").value.trim();
+      const product = document.getElementById("fProduct").value.trim();
+      const qty = Number(document.getElementById("fQty").value);
+      if (!party || !location || !product || Number.isNaN(qty)) return alert("Sab fields sahi bharein.");
+
+      const actor = sessionUser?.email || "offline-user";
+      const now = fmtNow();
+      let row;
+
+      if (editingId) {
+        const idx = entries.findIndex(x => String(x.id) === String(editingId));
+        row = {
+          ...(idx >= 0 ? entries[idx] : { id: editingId, created_by: actor, created_at: now }),
+          party, location, product, qty,
+          edited_by: actor, edited_at: now
+        };
+        if (idx >= 0) entries[idx] = row;
+      } else {
+        row = {
+          id: String(Date.now()),
+          party, location, product, qty,
+          created_by: actor, created_at: now
+        };
+        entries.unshift(row);
+      }
+
+      queue.push({ op: "upsert", row });
+      saveLocal();
+      document.getElementById("cancelEditBtn").click();
+      render();
+      await syncQueue();
+    };
+
+    document.getElementById("exportCsvBtn").onclick = () => {
+      const header = ["id","party","location","product","qty","created_by","created_at","edited_by","edited_at"];
+      const lines = [header.join(",")].concat(entries.map(e =>
+        header.map(h => `"${String(e[h] ?? "").replaceAll('"', '""')}"`).join(",")
+      ));
       const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url;
-      a.download = "inventory_transactions.csv";
-      a.click();
+      a.href = url; a.download = "tomcl_inventory.csv"; a.click();
       URL.revokeObjectURL(url);
     };
 
-    function escapeHtml(val) {
-      return String(val)
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;");
-    }
+    document.getElementById("searchInput").oninput = (e) => {
+      filterText = e.target.value.trim();
+      render();
+    };
 
-    function showApp() {
-      const isAdmin = currentEmail.toLowerCase() === ADMIN_EMAIL.toLowerCase();
-      document.getElementById("login-card").style.display = "none";
-      document.getElementById("app-card").style.display = "block";
-      document.getElementById("who").innerHTML =
-        escapeHtml(currentEmail) + (isAdmin ? ' <span class="badge">ADMIN</span>' : "");
-    }
+    // Modal
+    const modal = document.getElementById("settingsModal");
+    document.getElementById("settingsBtn").onclick = () => {
+      document.getElementById("cfgUrl").value = cfg.url;
+      document.getElementById("cfgKey").value = cfg.key;
+      document.getElementById("cfgAdminEmail").value = cfg.adminEmail;
+      document.getElementById("modalMsg").textContent = "";
+      modal.classList.add("open");
+    };
+    document.getElementById("closeModalBtn").onclick = () => modal.classList.remove("open");
 
-    function setStatus(msg) {
-      document.getElementById("status").textContent = msg;
-    }
+    document.getElementById("loginBtn").onclick = async () => {
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPass").value;
+      if (!sb) {
+        document.getElementById("modalMsg").textContent = "Pehle Admin Config mein Supabase anon key save karein.";
+        return;
+      }
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) {
+        document.getElementById("modalMsg").textContent = "Login error: " + error.message;
+        return;
+      }
+      sessionUser = data.user;
+      document.getElementById("modalMsg").textContent = "Logged in as " + sessionUser.email;
+      render();
+      await syncQueue();
+    };
 
-    const { data: { session } } = await supabase.auth.getSession();
-    if (session?.user) {
-      currentEmail = session.user.email || "";
-      showApp();
-      await loadRows();
+    document.getElementById("logoutBtn").onclick = async () => {
+      if (sb) await sb.auth.signOut();
+      sessionUser = null;
+      render();
+    };
+
+    document.getElementById("saveCfgBtn").onclick = () => {
+      if (!isAdmin() && sessionUser) return;
+      cfg = {
+        url: document.getElementById("cfgUrl").value.trim() || DEFAULT_CFG.url,
+        key: document.getElementById("cfgKey").value.trim(),
+        adminEmail: document.getElementById("cfgAdminEmail").value.trim() || DEFAULT_CFG.adminEmail
+      };
+      localStorage.setItem(LS_CFG, JSON.stringify(cfg));
+      initSupabase();
+      document.getElementById("modalMsg").textContent = "Config saved.";
+      render();
+    };
+
+    document.getElementById("createStaffBtn").onclick = async () => {
+      if (!isAdmin() || !sb) return;
+      const email = document.getElementById("newStaffEmail").value.trim();
+      const password = document.getElementById("newStaffPass").value;
+      if (!email || password.length < 6) {
+        document.getElementById("modalMsg").textContent = "Valid email aur 6+ char password daalein.";
+        return;
+      }
+      const { error } = await sb.auth.signUp({ email, password });
+      document.getElementById("modalMsg").textContent = error
+        ? "Error: " + error.message
+        : `User ${email} created/invited.`;
+    };
+
+    document.getElementById("syncBtn").onclick = syncQueue;
+    window.addEventListener("online", () => { updateNetBar(); syncQueue(); });
+    window.addEventListener("offline", updateNetBar);
+
+    initSupabase();
+    updateNetBar();
+    if (sb) {
+      const { data } = await sb.auth.getSession();
+      sessionUser = data?.session?.user || null;
     }
+    render();
+    await syncQueue();
   </script>
 </body>
 </html>
