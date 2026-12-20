@@ -1,659 +1,96 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Inventory TOMCL</title>
-<link rel="icon" type="image/png" href="icon.png">
-<link rel="apple-touch-icon" href="icon.png">
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0a7a42">
-<style>
-  :root {
-    --primary: #0a7a42;
-    --primary-dark: #075930;
-    --danger: #c62828;
-    --edit: #1565c0;
-    --bg: #f4f7f5;
-    --card: #ffffff;
-    --text: #1f2933;
-    --muted: #616e7c;
-    --border: #d9e2ec;
-  }
-  * { box-sizing: border-box; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-    padding: 12px;
-    max-width: 680px;
-    margin: auto;
-    background: var(--bg);
-    color: var(--text);
-  }
-  h2 {
-    color: var(--primary);
-    margin: 4px 0 12px;
-    font-size: 20px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  h3 { color: var(--primary-dark); margin: 18px 0 8px; font-size: 16px; }
-  .top-actions { display: flex; gap: 6px; flex-wrap: wrap; }
-  .card {
-    background: var(--card); border-radius: 10px; padding: 14px;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.06); margin-bottom: 14px;
-  }
-  .card.editing { border: 2px solid var(--edit); background: #f5f9ff; }
-  .lock-screen {
-    max-width: 420px; margin: 40px auto; background: #fff;
-    border-radius: 12px; padding: 20px; box-shadow: 0 6px 24px rgba(0,0,0,0.12);
-  }
-  .drive-bar {
-    background: #eef6ff; border: 1px solid #bcd8f7;
-    border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; font-size: 13px;
-  }
-  .drive-bar.is-offline { background: #fff4e5; border-color: #ffcc80; }
-  .drive-bar-header {
-    display: flex; justify-content: space-between; align-items: center;
-    gap: 8px; font-weight: 600; color: #0d47a1;
-  }
-  .drive-bar.is-offline .drive-bar-header { color: #e65100; }
-  .drive-toggle-btn {
-    width: auto; margin: 0; padding: 5px 10px; font-size: 12px;
-    background: #1565c0; color: #fff; border-radius: 6px; white-space: nowrap;
-  }
-  .drive-settings { margin-top: 8px; padding-top: 8px; border-top: 1px solid #bcd8f7; }
-  label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-top: 8px; margin-bottom: 2px; }
-  input, select, button {
-    width: 100%; padding: 11px 12px; margin: 4px 0; font-size: 15px;
-    border-radius: 8px; border: 1px solid var(--border); background: #fff; color: var(--text);
-  }
-  input:focus, select:focus { outline: none; border-color: var(--primary); }
-  .row { display: flex; gap: 8px; }
-  .row > div { flex: 1; }
-  .party-row { display: flex; gap: 6px; align-items: center; }
-  .party-row select { flex: 1; }
-  .btn-add-party {
-    width: auto; margin: 4px 0; padding: 11px 12px; font-size: 13px;
-    background: var(--edit); color: #fff; border: none; border-radius: 8px;
-    white-space: nowrap; font-weight: 600; cursor: pointer;
-  }
-  .new-party-box {
-    display: none; background: #f0f7ff; border: 1px dashed #1565c0;
-    border-radius: 8px; padding: 8px; margin-top: 6px;
-  }
-  button {
-    background: var(--primary); color: #fff; border: none;
-    font-weight: 600; cursor: pointer; margin-top: 10px;
-  }
-  button:active { opacity: 0.88; }
-  .btn-update { background: var(--edit); }
-  .btn-cancel { background: #616e7c; }
-  .btn-secondary { background: #334e68; font-size: 12px; padding: 7px 10px; margin: 0; width: auto; }
-  .btn-drive { background: #1565c0; font-size: 13px; padding: 8px 10px; margin-top: 6px; }
-  .btn-edit { background: var(--edit); padding: 5px 8px; font-size: 12px; width: auto; margin: 0 4px 0 0; border-radius: 6px; }
-  .btn-del { background: var(--danger); padding: 5px 8px; font-size: 12px; width: auto; margin: 0; border-radius: 6px; }
-  .action-btns { display: flex; align-items: center; white-space: nowrap; }
-  .status { font-size: 13px; padding: 6px 2px 0; color: var(--muted); min-height: 20px; }
-  .badge-in { color: #0a7a42; font-weight: bold; }
-  .badge-out { color: #c62828; font-weight: bold; }
-  .summary-bar {
-    display: flex; justify-content: space-between; align-items: center;
-    background: #e6f4ec; color: var(--primary-dark); padding: 8px 12px;
-    border-radius: 8px; font-size: 13px; font-weight: 600; margin-bottom: 8px;
-  }
-  .table-wrap { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; background: #fff; font-size: 13px; }
-  th, td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; vertical-align: middle; }
-  th { background: var(--primary); color: #fff; font-weight: 600; position: sticky; top: 0; }
-  .empty { text-align: center; color: var(--muted); padding: 16px 8px; font-size: 14px; }
-  .note { font-size: 12px; color: var(--muted); text-align: center; margin-top: 8px; }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOMCL Inventory</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 820px; margin: 24px auto; padding: 0 14px; }
+    input, button { padding: 10px; margin: 6px 0; font-size: 15px; }
+    button { cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+    #status { margin-top: 10px; color: #333; }
+  </style>
 </head>
 <body>
+  <h2>TOMCL Inventory System</h2>
 
-<div id="lockScreen" class="lock-screen">
-  <h2 style="margin-top:0">INVENTORY LOGIN</h2>
-  <p style="font-size:13px;color:#616e7c;margin:0 0 10px">
-    Entry aur stock dekhne se pehle apna email aur password enter karein.
-  </p>
-  <label for="loginEmail">Email Address</label>
-  <input id="loginEmail" type="email" placeholder="name@tomcl.com">
-
-  <label for="loginPassword">Password</label>
-  <input id="loginPassword" type="password" placeholder="Password enter karein">
-
-  <button type="button" onclick="unlockApp()">Login & Open Inventory</button>
-  <div id="loginError" class="status" style="color:#c62828"></div>
-</div>
-
-<div id="appContent" style="display:none">
-  <h2>
-    <span>INVENTORY STOCK</span>
-    <div class="top-actions">
-      <button type="button" class="btn-secondary" onclick="exportCSV()">CSV</button>
-      <button type="button" class="btn-secondary" onclick="downloadBackup()">Backup</button>
-      <button type="button" class="btn-secondary" onclick="document.getElementById('restoreFile').click()">Restore</button>
-      <button type="button" class="btn-secondary" style="background:#c62828" onclick="lockApp()">Lock</button>
-      <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="restoreBackup(event)">
-    </div>
-  </h2>
-
-  <div class="drive-bar" id="driveBar">
-    <div class="drive-bar-header">
-      <span id="driveBadge">📱 Mobile Storage: ON | ☁️ Drive: Not Connected</span>
-      <button type="button" class="drive-toggle-btn" onclick="toggleDriveSettings()">Drive Connect / Hide</button>
-    </div>
-    <div class="drive-settings" id="driveSettings">
-      <label for="driveUrlInput">Google Apps Script Web App URL (Drive Sync):</label>
-      <input id="driveUrlInput" placeholder="https://script.google.com/macros/s/.../exec">
-      <div class="row">
-        <div><button type="button" class="btn-drive" onclick="saveDriveUrl()">Save & Connect</button></div>
-        <div><button type="button" class="btn-drive" style="background:#0a7a42" onclick="syncToDrive(true)">Sync Now</button></div>
-        <div><button type="button" class="btn-drive" style="background:#616e7c" onclick="loadFromDrive()">Load</button></div>
-      </div>
-      <div id="driveMsg" style="font-size:12px;color:#0d47a1;margin-top:6px"></div>
-    </div>
+  <div id="login-box">
+    <input id="email" type="email" value="ik6653264@gmail.com" placeholder="Email" />
+    <input id="password" type="password" placeholder="Password" />
+    <button onclick="login()">Login</button>
   </div>
 
-  <div class="card" id="formCard">
-    <div id="editBanner" style="display:none;color:#1565c0;font-weight:600;font-size:13px;margin-bottom:6px">
-      ✏️ Entry Edit ho rahi hai — changes karke "Update Entry" dabayein
-    </div>
-
-    <div style="font-size:12px;color:#075930;font-weight:600;margin-bottom:4px" id="activeUserLabel"></div>
-
-    <label for="party">Party</label>
-    <div class="party-row">
-      <select id="party"></select>
-      <button type="button" class="btn-add-party" onclick="toggleNewPartyBox()">+ Add Party</button>
-    </div>
-    <div class="new-party-box" id="newPartyBox">
-      <div class="row" style="align-items:center">
-        <div style="flex:2"><input id="newPartyInput" placeholder="Nayi party ka naam..." style="margin:0;padding:9px 10px;font-size:14px"></div>
-        <div><button type="button" onclick="addNewParty()" style="margin:0;padding:9px 10px;font-size:13px;background:#0a7a42">Save</button></div>
-        <div><button type="button" onclick="toggleNewPartyBox(false)" style="margin:0;padding:9px 10px;font-size:13px;background:#616e7c">✕</button></div>
-      </div>
-    </div>
-
-    <label for="product">Product Name</label>
-    <input id="product" placeholder="e.g. Saad Offal">
-
-    <div class="row">
-      <div>
-        <label for="cartons">Cartons</label>
-        <input id="cartons" type="number" min="1" placeholder="e.g. 24">
-      </div>
-      <div>
-        <label for="action">Action</label>
-        <select id="action">
-          <option value="in">IN (+)</option>
-          <option value="out">OUT Loading (-)</option>
-        </select>
-      </div>
-    </div>
-
-    <label for="location">Location</label>
-    <select id="location">
-      <option>Freezer 1</option><option>Freezer 2</option><option>Freezer 3</option><option>Freezer 4</option>
-      <option>Chiller 1</option><option>Chiller 2</option><option>Chiller 3</option><option>Chiller 4</option>
-      <option>Chiller 5</option><option>Chiller 6</option><option>Chiller 7</option><option>Chiller 8</option>
-      <option>Chiller 9</option><option>Chiller 10</option><option>Chiller 11</option><option>Chiller 12</option>
-      <option>Chiller 13</option><option>Chiller 14</option><option>Chiller 15</option><option>Chiller 16</option>
-      <option>Chiller 17</option>
-    </select>
-
-    <div class="row">
-      <div><button type="button" id="saveBtn" onclick="saveEntry()">Save Entry</button></div>
-      <div id="cancelWrap" style="display:none;flex:0.5"><button type="button" class="btn-cancel" onclick="cancelEdit()">Cancel</button></div>
-    </div>
-    <div id="saveStatus" class="status"></div>
+  <div id="app-box" style="display:none;">
+    <button onclick="loadRows()">Refresh</button>
+    <button onclick="logout()">Logout</button>
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Time</th><th>Created By</th></tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
   </div>
 
-  <div class="card">
-    <h3 style="margin-top:0">Remaining Stock</h3>
-    <div class="row" style="margin-bottom:8px">
-      <div><select id="filterParty" onchange="render()"><option value="">All Parties</option></select></div>
-      <div>
-        <select id="filterLocation" onchange="render()">
-          <option value="">All Locations</option>
-          <option>Freezer 1</option><option>Freezer 2</option><option>Freezer 3</option><option>Freezer 4</option>
-          <option>Chiller 1</option><option>Chiller 2</option><option>Chiller 3</option><option>Chiller 4</option>
-          <option>Chiller 5</option><option>Chiller 6</option><option>Chiller 7</option><option>Chiller 8</option>
-          <option>Chiller 9</option><option>Chiller 10</option><option>Chiller 11</option><option>Chiller 12</option>
-          <option>Chiller 13</option><option>Chiller 14</option><option>Chiller 15</option><option>Chiller 16</option>
-          <option>Chiller 17</option>
-        </select>
-      </div>
-    </div>
-    <input id="filterSearch" placeholder="Product search karein..." oninput="render()" style="margin-bottom:8px">
-    <div id="totalBar" class="summary-bar" style="display:none"></div>
-    <div id="stock" class="table-wrap"><div class="empty">Stock khali hai</div></div>
-  </div>
+  <div id="status"></div>
 
-  <div class="card">
-    <h3 style="margin-top:0">All Saved Entries (Edit / Delete)</h3>
-    <div id="history" class="table-wrap"><div class="empty">Koi entry nahi hai</div></div>
-  </div>
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-  <div class="note">
-    Offline Mode Active: Har entry ke sath login email aur waqt save hota hai.
-  </div>
-</div>
+    const SUPABASE_URL = "https://juxezwdknugssqirbwcb.supabase.co";
+    const SUPABASE_ANON_KEY = "YAHAN_APNI_ANON_KEY_PASTE_KARO";
 
-<script>
-var ACCESS_PASSWORD = "TOMCL123"; // Apna password yahan badal lein
-var AUTH_KEY = "inventory_unlocked_session";
-var OPERATOR_KEY = "inventory_operator_email";
-var PARTIES_KEY = "inventory_parties";
-var DRIVE_URL_KEY = "inventory_drive_url";
-var PENDING_SYNC_KEY = "inventory_pending_sync";
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-var DEFAULT_PARTIES = [
-  "Taaze Meat", "Teachers Union CIS", "Final Deal",
-  "Sabir Meat", "Khairat Al Bahar", "Jahan Saderat Sina"
-];
-
-var logs = [];
-var parties = [];
-var editingId = null;
-
-function initData() {
-  try {
-    logs = JSON.parse(localStorage.getItem("logs") || "[]");
-    if (!Array.isArray(logs)) logs = [];
-  } catch(e) { logs = []; }
-
-  try {
-    var sp = JSON.parse(localStorage.getItem(PARTIES_KEY) || "null");
-    parties = Array.isArray(sp) && sp.length ? sp : DEFAULT_PARTIES.slice();
-  } catch(e) { parties = DEFAULT_PARTIES.slice(); }
-}
-
-function getOperatorEmail() {
-  try { return (localStorage.getItem(OPERATOR_KEY) || "").trim().toLowerCase(); } catch(e) { return ""; }
-}
-
-function checkSession() {
-  var unlocked = false;
-  try { unlocked = sessionStorage.getItem(AUTH_KEY) === "1" && !!getOperatorEmail(); } catch(e) {}
-  document.getElementById("lockScreen").style.display = unlocked ? "none" : "block";
-  document.getElementById("appContent").style.display = unlocked ? "block" : "none";
-  if (unlocked) {
-    document.getElementById("activeUserLabel").textContent = "👤 Logged in: " + getOperatorEmail();
-    renderPartyDropdowns();
-    updateDriveBadge();
-    render();
-  } else {
-    var savedEmail = getOperatorEmail();
-    if (savedEmail) document.getElementById("loginEmail").value = savedEmail;
-  }
-}
-
-function unlockApp() {
-  var email = (document.getElementById("loginEmail").value || "").trim().toLowerCase();
-  var pass = document.getElementById("loginPassword").value || "";
-  var err = document.getElementById("loginError");
-
-  if (!email || email.indexOf("@") === -1) {
-    err.textContent = "⚠️ Sahi email address enter karein.";
-    return;
-  }
-  if (pass !== ACCESS_PASSWORD) {
-    err.textContent = "⚠️ Galat password!";
-    return;
-  }
-
-  err.textContent = "";
-  try {
-    localStorage.setItem(OPERATOR_KEY, email);
-    sessionStorage.setItem(AUTH_KEY, "1");
-  } catch(e) {}
-  document.getElementById("loginPassword").value = "";
-  checkSession();
-}
-
-function lockApp() {
-  try { sessionStorage.removeItem(AUTH_KEY); } catch(e) {}
-  checkSession();
-}
-
-function saveParties() {
-  try { localStorage.setItem(PARTIES_KEY, JSON.stringify(parties)); } catch(e) {}
-}
-
-function renderPartyDropdowns(selectName) {
-  if (!Array.isArray(parties) || !parties.length) parties = DEFAULT_PARTIES.slice();
-  var pSel = document.getElementById("party");
-  var fSel = document.getElementById("filterParty");
-  var prevP = selectName || pSel.value;
-  var prevF = fSel.value;
-
-  pSel.innerHTML = "";
-  fSel.innerHTML = '<option value="">All Parties</option>';
-
-  parties.forEach(function(p) {
-    var o1 = document.createElement("option"); o1.value = p; o1.textContent = p; pSel.appendChild(o1);
-    var o2 = document.createElement("option"); o2.value = p; o2.textContent = p; fSel.appendChild(o2);
-  });
-
-  if (prevP && parties.indexOf(prevP) !== -1) pSel.value = prevP;
-  if (prevF && parties.indexOf(prevF) !== -1) fSel.value = prevF;
-}
-
-function toggleNewPartyBox(forceState) {
-  var box = document.getElementById("newPartyBox");
-  var input = document.getElementById("newPartyInput");
-  var show = typeof forceState === "boolean" ? forceState : (box.style.display !== "block");
-  box.style.display = show ? "block" : "none";
-  if (show) { input.value = ""; input.focus(); }
-}
-
-function addNewParty() {
-  var input = document.getElementById("newPartyInput");
-  var name = input.value.trim();
-  if (!name) { alert("Party ka naam likhein!"); return; }
-  var existing = parties.find(function(p) { return p.toLowerCase() === name.toLowerCase(); });
-  if (existing) {
-    alert("Yeh party pehle se list mein hai.");
-    renderPartyDropdowns(existing);
-    toggleNewPartyBox(false);
-    return;
-  }
-  parties.push(name);
-  saveParties();
-  renderPartyDropdowns(name);
-  toggleNewPartyBox(false);
-  document.getElementById("saveStatus").textContent = "✅ Nayi party add ho gayi: " + name;
-}
-
-function getDriveUrl() {
-  try { return (localStorage.getItem(DRIVE_URL_KEY) || "").trim(); } catch(e) { return ""; }
-}
-
-function updateDriveBadge() {
-  var url = getDriveUrl();
-  var badge = document.getElementById("driveBadge");
-  var bar = document.getElementById("driveBar");
-  var input = document.getElementById("driveUrlInput");
-  var settings = document.getElementById("driveSettings");
-  if (input) input.value = url;
-
-  if (!navigator.onLine) {
-    bar.classList.add("is-offline");
-    badge.textContent = "📴 Offline Mode (Mobile Storage ON)";
-  } else {
-    bar.classList.remove("is-offline");
-    var pending = false;
-    try { pending = localStorage.getItem(PENDING_SYNC_KEY) === "1"; } catch(e) {}
-    badge.textContent = url ? (pending ? "🟢 Online | ⏳ Sync Pending..." : "🟢 Online | ☁️ Drive: Connected") : "🟢 Online | ☁️ Drive: Not Connected";
-  }
-  if (settings && !url && settings.dataset.userClosed !== "1") settings.style.display = "block";
-}
-
-window.addEventListener("online", function() {
-  updateDriveBadge();
-  try { if (localStorage.getItem(PENDING_SYNC_KEY) === "1" && getDriveUrl()) syncToDrive(true); } catch(e) {}
-});
-window.addEventListener("offline", updateDriveBadge);
-
-function toggleDriveSettings() {
-  var el = document.getElementById("driveSettings");
-  if (!el) return;
-  var open = el.style.display === "none";
-  el.style.display = open ? "block" : "none";
-  el.dataset.userClosed = open ? "0" : "1";
-}
-
-function saveDriveUrl() {
-  var url = document.getElementById("driveUrlInput").value.trim();
-  try { localStorage.setItem(DRIVE_URL_KEY, url); } catch(e) {}
-  updateDriveBadge();
-  var msg = document.getElementById("driveMsg");
-  if (url) { msg.textContent = "✅ Drive URL save ho gaya!"; syncToDrive(true); }
-  else { msg.textContent = "ℹ️ Sirf Mobile Storage active hai."; }
-}
-
-function syncToDrive(showMsg) {
-  var url = getDriveUrl();
-  var msg = document.getElementById("driveMsg");
-  if (!url) { if (showMsg && msg) msg.textContent = "⚠️ Pehle Google Drive URL paste karein."; return; }
-  if (!navigator.onLine) {
-    try { localStorage.setItem(PENDING_SYNC_KEY, "1"); } catch(e) {}
-    updateDriveBadge();
-    if (showMsg && msg) msg.textContent = "📴 Offline hain; internet aane par sync hoga.";
-    return;
-  }
-  if (showMsg && msg) msg.textContent = "⏳ Sync ho raha hai...";
-  fetch(url, {
-    method: "POST", mode: "no-cors",
-    headers: { "Content-Type": "text/plain" },
-    body: JSON.stringify({ logs: logs })
-  }).then(function() {
-    try { localStorage.removeItem(PENDING_SYNC_KEY); } catch(e) {}
-    updateDriveBadge();
-    if (showMsg && msg) msg.textContent = "✅ Drive sync done (" + new Date().toLocaleTimeString() + ")";
-  }).catch(function() {
-    try { localStorage.setItem(PENDING_SYNC_KEY, "1"); } catch(e) {}
-    updateDriveBadge();
-    if (showMsg && msg) msg.textContent = "⚠️ Sync fail (mobile storage safe hai)";
-  });
-}
-
-function loadFromDrive() {
-  var url = getDriveUrl();
-  var msg = document.getElementById("driveMsg");
-  if (!url) { msg.textContent = "⚠️ Pehle URL paste karein."; return; }
-  if (!navigator.onLine) { msg.textContent = "📴 Offline hain."; return; }
-  msg.textContent = "⏳ Load ho raha hai...";
-  fetch(url).then(function(r) { return r.json(); }).then(function(data) {
-    if (data && Array.isArray(data.logs)) {
-      logs = data.logs; saveLogs(); render();
-      msg.textContent = "✅ " + logs.length + " entries load ho gayin.";
-    } else { msg.textContent = "ℹ️ Drive par data nahi mila."; }
-  }).catch(function() { msg.textContent = "⚠️ Load nahi ho saka."; });
-}
-
-function getStockMap(excludeId) {
-  var s = {};
-  logs.forEach(function(l) {
-    if (excludeId && l.id === excludeId) return;
-    var prod = (l.product || "").trim();
-    var k = l.party + "|" + prod.toLowerCase() + "|" + l.location;
-    if (!s[k]) s[k] = { party: l.party, product: prod, location: l.location, qty: 0 };
-    if (l.action === "in") s[k].qty += Number(l.cartons);
-    else s[k].qty -= Number(l.cartons);
-  });
-  return s;
-}
-
-function saveEntry() {
-  var email = getOperatorEmail();
-  if (!email) { lockApp(); return; }
-  var party = document.getElementById("party").value;
-  var product = document.getElementById("product").value.trim();
-  var cartons = Number(document.getElementById("cartons").value);
-  var location = document.getElementById("location").value;
-  var action = document.getElementById("action").value;
-
-  if (!party || !product || !cartons || cartons <= 0) {
-    alert("Party, product aur sahi cartons number likho");
-    return;
-  }
-
-  if (action === "out") {
-    var stockMap = getStockMap(editingId);
-    var available = (stockMap[party + "|" + product.toLowerCase() + "|" + location] || {}).qty || 0;
-    if (cartons > available && !confirm("⚠️ Stock sirf " + available + " hai. Phir bhi " + cartons + " OUT karna hai?")) return;
-  }
-
-  var statusEl = document.getElementById("saveStatus");
-  if (editingId !== null) {
-    for (var i = 0; i < logs.length; i++) {
-      if (logs[i].id === editingId) {
-        logs[i].party = party; logs[i].product = product; logs[i].cartons = cartons;
-        logs[i].location = location; logs[i].action = action;
-        logs[i].editedBy = email;
-        logs[i].editedTime = new Date().toLocaleString();
-        break;
-      }
-    }
-    saveLogs(); syncToDrive(false);
-    statusEl.textContent = "✅ Update ho gayi (" + email + ")";
-    cancelEdit(true);
-  } else {
-    var entry = {
-      id: Date.now(),
-      time: new Date().toLocaleString(),
-      createdBy: email,
-      party: party, product: product, cartons: cartons, location: location, action: action
+    window.login = async () => {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      setStatus("Logging in...");
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) return setStatus("Error: " + error.message);
+      showApp();
+      await loadRows();
     };
-    logs.push(entry);
-    saveLogs(); syncToDrive(false);
-    statusEl.textContent = "✅ Save ho gayi by " + email + " (" + entry.time + ")";
-    document.getElementById("product").value = "";
-    document.getElementById("cartons").value = "";
-  }
-  render();
-}
 
-function editEntry(id) {
-  var item = logs.find(function(l) { return l.id === id; });
-  if (!item) return;
-  if (parties.indexOf(item.party) === -1) { parties.push(item.party); saveParties(); renderPartyDropdowns(item.party); }
-  editingId = id;
-  document.getElementById("party").value = item.party;
-  document.getElementById("product").value = item.product;
-  document.getElementById("cartons").value = item.cartons;
-  document.getElementById("location").value = item.location;
-  document.getElementById("action").value = item.action;
-  document.getElementById("formCard").classList.add("editing");
-  document.getElementById("editBanner").style.display = "block";
-  document.getElementById("cancelWrap").style.display = "block";
-  var btn = document.getElementById("saveBtn");
-  btn.textContent = "Update Entry"; btn.classList.add("btn-update");
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
+    window.logout = async () => {
+      await supabase.auth.signOut();
+      document.getElementById("app-box").style.display = "none";
+      document.getElementById("login-box").style.display = "block";
+      setStatus("Logged out.");
+    };
 
-function cancelEdit(keepStatus) {
-  editingId = null;
-  document.getElementById("product").value = "";
-  document.getElementById("cartons").value = "";
-  document.getElementById("formCard").classList.remove("editing");
-  document.getElementById("editBanner").style.display = "none";
-  document.getElementById("cancelWrap").style.display = "none";
-  var btn = document.getElementById("saveBtn");
-  btn.textContent = "Save Entry"; btn.classList.remove("btn-update");
-  if (!keepStatus) document.getElementById("saveStatus").textContent = "";
-}
+    window.loadRows = async () => {
+      setStatus("Loading...");
+      const { data, error } = await supabase
+        .from("inventory_transactions")
+        .select("id, time, created_by")
+        .order("id", { ascending: false });
 
-function deleteEntry(id) {
-  if (!confirm("Yeh entry delete karni hai?")) return;
-  if (editingId === id) cancelEdit();
-  logs = logs.filter(function(l) { return l.id !== id; });
-  saveLogs(); syncToDrive(false);
-  document.getElementById("saveStatus").textContent = "🗑️ Entry delete ho gayi";
-  render();
-}
+      if (error) return setStatus("Error: " + error.message);
 
-function saveLogs() {
-  try { localStorage.setItem("logs", JSON.stringify(logs)); } catch(e) { alert("Storage error"); }
-}
+      const tbody = document.getElementById("rows");
+      tbody.innerHTML = (data || []).map(r => `
+        <tr>
+          <td>${r.id ?? ""}</td>
+          <td>${r.time ?? ""}</td>
+          <td>${r.created_by ?? ""}</td>
+        </tr>
+      `).join("");
+      setStatus(`Loaded ${data.length} row(s).`);
+    };
 
-function exportCSV() {
-  if (!logs.length) { alert("Koi data nahi hai"); return; }
-  var csv = "Time,Created By,Edited Time,Edited By,Party,Location,Product,Action,Cartons\n";
-  logs.forEach(function(l) {
-    csv += [
-      '"' + (l.time || "").replace(/"/g, '""') + '"',
-      '"' + (l.createdBy || "").replace(/"/g, '""') + '"',
-      '"' + (l.editedTime || "").replace(/"/g, '""') + '"',
-      '"' + (l.editedBy || "").replace(/"/g, '""') + '"',
-      '"' + (l.party || "").replace(/"/g, '""') + '"',
-      '"' + (l.location || "").replace(/"/g, '""') + '"',
-      '"' + (l.product || "").replace(/"/g, '""') + '"',
-      l.action === "in" ? "IN" : "OUT", l.cartons
-    ].join(",") + "\n";
-  });
-  var blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-  var url = URL.createObjectURL(blob);
-  var a = document.createElement("a"); a.href = url;
-  a.download = "inventory_logs_" + new Date().toISOString().slice(0,10) + ".csv";
-  document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
-}
+    function showApp() {
+      document.getElementById("login-box").style.display = "none";
+      document.getElementById("app-box").style.display = "block";
+    }
 
-function downloadBackup() {
-  var blob = new Blob([JSON.stringify(logs, null, 2)], { type: "application/json" });
-  var url = URL.createObjectURL(blob);
-  var a = document.createElement("a"); a.href = url;
-  a.download = "inventory_backup_" + new Date().toISOString().slice(0,10) + ".json";
-  document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
-}
+    function setStatus(msg) {
+      document.getElementById("status").textContent = msg;
+    }
 
-function restoreBackup(event) {
-  var file = event.target.files[0]; if (!file) return;
-  var reader = new FileReader();
-  reader.onload = function(e) {
-    try {
-      var parsed = JSON.parse(e.target.result);
-      logs = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.logs) ? parsed.logs : null);
-      if (!logs) throw new Error();
-      saveLogs(); syncToDrive(false); render();
-      alert("✅ Restore ho gaya!");
-    } catch(err) { alert("⚠️ Galat backup file hai."); }
-  };
-  reader.readAsText(file); event.target.value = "";
-}
-
-function render() {
-  var fp = document.getElementById("filterParty").value;
-  var fl = document.getElementById("filterLocation").value;
-  var fs = document.getElementById("filterSearch").value.trim().toLowerCase();
-  var stockMap = getStockMap();
-  var items = Object.keys(stockMap).map(function(k) { return stockMap[k]; }).filter(function(item) {
-    return item.qty !== 0 && (!fp || item.party === fp) && (!fl || item.location === fl) && (!fs || item.product.toLowerCase().indexOf(fs) !== -1);
-  });
-
-  var stockDiv = document.getElementById("stock");
-  var totalBar = document.getElementById("totalBar");
-  if (!items.length) {
-    stockDiv.innerHTML = '<div class="empty">Koi remaining stock nahi hai</div>';
-    totalBar.style.display = "none";
-  } else {
-    var total = 0;
-    var html = "<table><tr><th>Party</th><th>Location</th><th>Product</th><th>Qty</th></tr>";
-    items.forEach(function(item) {
-      total += item.qty;
-      html += "<tr><td>" + item.party + "</td><td>" + item.location + "</td><td>" + item.product + "</td><td><b>" + item.qty + "</b></td></tr>";
-    });
-    stockDiv.innerHTML = html + "</table>";
-    totalBar.style.display = "flex";
-    totalBar.innerHTML = "<span>Items: " + items.length + "</span><span>Total Cartons: " + total + "</span>";
-  }
-
-  var historyDiv = document.getElementById("history");
-  if (!logs.length) {
-    historyDiv.innerHTML = '<div class="empty">Koi entry nahi hai</div>';
-  } else {
-    var hHtml = "<table><tr><th>Party / Product</th><th>Loc</th><th>Qty</th><th>Action</th></tr>";
-    logs.slice().reverse().forEach(function(l) {
-      var badge = l.action === "in" ? '<span class="badge-in">+' + l.cartons + '</span>' : '<span class="badge-out">-' + l.cartons + '</span>';
-      var who = (l.createdBy || "—") + " • " + (l.time || "");
-      var editInfo = l.editedTime ? "<br>Edited: " + (l.editedBy || "—") + " • " + l.editedTime : "";
-      hHtml += "<tr>" +
-        "<td><b>" + l.party + "</b><br>" + l.product + "<br><span style='font-size:11px;color:#616e7c'>" + who + editInfo + "</span></td>" +
-        "<td>" + l.location + "</td><td>" + badge + "</td>" +
-        "<td class='action-btns'><button class='btn-edit' onclick='editEntry(" + l.id + ")'>Edit</button><button class='btn-del' onclick='deleteEntry(" + l.id + ")'>Del</button></td>" +
-      "</tr>";
-    });
-    historyDiv.innerHTML = hHtml + "</table>";
-  }
-}
-
-initData();
-checkSession();
-</script>
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session) { showApp(); loadRows(); }
+  </script>
 </body>
 </html>
