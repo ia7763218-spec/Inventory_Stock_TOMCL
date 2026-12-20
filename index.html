@@ -3,93 +3,269 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Permanent Freezer Register (Party-Wise)</title>
+  <title>INVENTORY STOCK — Freezer & Chiller Register</title>
   <style>
-    body { font-family: system-ui, sans-serif; margin: 12px; background: #eef2f6; color: #0f172a; }
-    .wrap { max-width: 1120px; margin: auto; background: #fff; padding: 16px; border-radius: 12px; box-shadow: 0 2px 14px rgba(0,0,0,.08); }
-    h2 { margin: 0 0 6px; }
-    .note { font-size: 12px; color: #92400e; background: #fef3c7; padding: 8px 10px; border-radius: 8px; margin-bottom: 12px; }
-    .top-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: #f8fafc; border: 1px solid #cbd5e1; padding: 10px; border-radius: 10px; margin-bottom: 12px; }
-    .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
-    .admin-badge { background: #0f766e; color: #fff; }
-    .member-badge { background: #334155; color: #fff; }
-    .grid { display: grid; grid-template-columns: 1fr 1.4fr 1.3fr .9fr .9fr .9fr .9fr 1.1fr auto; gap: 6px; align-items: center; margin-bottom: 6px; }
-    .head { font-size: 11px; font-weight: 700; color: #475569; text-transform: uppercase; }
-    input, select, textarea, button { width: 100%; padding: 7px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; box-sizing: border-box; }
-    button { cursor: pointer; font-weight: 600; background: #0f766e; color: #fff; border: none; }
-    button.gray { background: #334155; }
-    button.wa { background: #16a34a; }
-    button.del { background: #dc2626; padding: 7px 9px; }
-    .btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 12px; }
-    .btns button { width: auto; padding: 8px 12px; }
-    .totals { background: #f8fafc; border: 1px solid #cbd5e1; padding: 12px; border-radius: 10px; margin-top: 12px; }
-    textarea { min-height: 150px; margin-top: 8px; font-family: monospace; }
-    .team-box { margin-top: 14px; padding: 12px; border: 1px solid #cbd5e1; border-radius: 10px; background: #f8fafc; }
-    .team-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin-top: 8px; }
-    .member-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px; font-size: 12px; }
-    .status-line { font-size: 12px; color: #0f766e; font-weight: 600; margin-left: auto; }
+    :root {
+      --bg: #f3f5f8;
+      --card: #ffffff;
+      --soft: #e8eef5;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --green: #15803d;
+      --green-dark: #166534;
+      --blue: #1d4ed8;
+      --slate: #334155;
+      --red: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 14px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .app { max-width: 760px; margin: auto; }
+    .card {
+      background: var(--card);
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+    .title {
+      margin: 0 0 12px;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: var(--green);
+    }
+    .top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button {
+      border: none;
+      border-radius: 9px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      background: var(--slate);
+    }
+    button.green { background: var(--green); }
+    button.green:hover { background: var(--green-dark); }
+    button.blue { background: var(--blue); }
+    button.red { background: var(--red); }
+    button.gray { background: #475569; }
+    button.sm { padding: 8px 12px; font-size: 13px; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .sync-card {
+      background: var(--soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .sync-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .dot-status { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; background: #16a34a; display: inline-block; }
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 6px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      background: #fff;
+      color: var(--text);
+    }
+    .row-inline { display: flex; gap: 10px; align-items: stretch; }
+    .row-inline > select, .row-inline > input { flex: 1; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field { margin-bottom: 13px; }
+    .meta-line { font-size: 13px; color: var(--muted); margin-bottom: 10px; font-weight: 600; }
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #dcfce7;
+      color: var(--green-dark);
+      margin-left: 6px;
+    }
+    .pill.locked { background: #e2e8f0; color: #334155; }
+    .note {
+      font-size: 12px;
+      color: #92400e;
+      background: #fef3c7;
+      padding: 8px 10px;
+      border-radius: 9px;
+      margin-bottom: 12px;
+    }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border-bottom: 1px solid #e2e8f0; padding: 8px 6px; text-align: left; white-space: nowrap; }
+    th { background: #f8fafc; font-size: 12px; color: var(--muted); }
+    .team-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .filters > * { flex: 1 1 160px; }
+    textarea { min-height: 120px; font-family: monospace; font-size: 13px; }
+    @media (max-width: 560px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <h2>Permanent Freezer Register (Party-Wise)</h2>
-    <div class="note">
-      API Key placeholder: <code>GEMINI_API_KEY</code> in script. Replace <code>YOUR_API_KEY_HERE</code> with your personal key.
-      Admin PIN in script: <code>ADMIN_PIN</code> (default <code>1234</code>).
+  <div class="app">
+    <div class="card">
+      <h1 class="title">INVENTORY STOCK</h1>
+      <div class="note">
+        API Key: <code>GEMINI_API_KEY</code> | Admin PIN: <code>ADMIN_PIN</code> (default <code>1234</code>). Refresh ke baad bhi Admin unlock rahega jab tak Lock na karo.
+      </div>
+      <div class="top-actions">
+        <button type="button" class="gray sm" onclick="exportCSV()">CSV</button>
+        <button type="button" class="gray sm" onclick="exportBackupJSON()">Backup</button>
+        <button type="button" class="gray sm" onclick="document.getElementById('restoreFile').click()">Restore</button>
+        <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="restoreBackupJSON(event)" />
+        <button type="button" class="red sm" id="lockBtn" onclick="toggleAdminLock()">Lock</button>
+        <button type="button" class="green sm" onclick="shareWhatsApp()">WhatsApp</button>
+      </div>
     </div>
 
-    <div class="top-bar">
-      <label style="font-size:13px;font-weight:700;">User:</label>
-      <select id="activeUser" style="width:auto;min-width:210px;" onchange="onUserChange()"></select>
-      <button type="button" class="gray" style="width:auto;" onclick="toggleAdminPin()">Admin PIN Lock/Unlock</button>
-      <span id="roleBadge" class="badge member-badge">MEMBER</span>
-
-      <input type="date" id="filterDate" style="width:auto;" onchange="renderRows()" />
-      <select id="filterParty" style="width:auto;min-width:150px;" onchange="renderRows()">
-        <option value="">All Parties</option>
-      </select>
-      <button type="button" class="gray" style="width:auto;" onclick="clearFilters()">Clear Filter</button>
-      <span class="status-line" id="saveStatus">Saved Permanently</span>
+    <div class="sync-card">
+      <div class="sync-head">
+        <div class="dot-status">
+          <span class="dot" id="syncDot"></span>
+          <span id="syncStatusText">Online | Drive: Connected</span>
+        </div>
+        <button type="button" class="blue sm" onclick="toggleDrivePanel()">Drive Connect / Hide</button>
+      </div>
+      <div id="drivePanel">
+        <label for="driveUrl">Google Apps Script Web App URL (Drive Sync):</label>
+        <input id="driveUrl" placeholder="https://script.google.com/macros/s/.../exec" style="margin-bottom:10px" />
+        <div class="top-actions">
+          <button type="button" class="blue sm" onclick="saveDriveConfig()">Save &amp; Connect</button>
+          <button type="button" class="green sm" onclick="syncDrive('push')">Sync Now</button>
+          <button type="button" class="gray sm" onclick="syncDrive('pull')">Load</button>
+        </div>
+      </div>
     </div>
 
-    <div class="btns">
-      <button type="button" class="gray" onclick="addRow()">+ New Register Entry</button>
-      <button type="button" class="gray" onclick="startVoice()">Voice Note</button>
-      <button type="button" onclick="parseVoiceAI()">Parse Voice w/ API</button>
-      <button type="button" onclick="buildReport()">Party Ledger Summary</button>
-      <button type="button" class="gray" onclick="exportCSV()">Export CSV</button>
-      <button type="button" class="gray" onclick="exportBackupJSON()">Backup JSON</button>
-      <button type="button" class="gray" onclick="document.getElementById('restoreFile').click()">Restore JSON</button>
-      <input type="file" id="restoreFile" accept=".json" style="display:none;" onchange="restoreBackupJSON(event)" />
-      <button type="button" class="wa" onclick="sendWhatsApp()">WhatsApp Report</button>
+    <div class="card">
+      <div class="meta-line">
+        Logged in: <span id="loggedEmail">ik6653264@gmail.com</span>
+        <span id="rolePill" class="pill locked">MEMBER</span>
+      </div>
+
+      <div class="two-col">
+        <div class="field">
+          <label for="activeUser">Team Member / Admin</label>
+          <select id="activeUser" onchange="onUserChange()"></select>
+        </div>
+        <div class="field">
+          <label for="entryDate">Date</label>
+          <input type="date" id="entryDate" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="partySelect">Party</label>
+        <div class="row-inline">
+          <select id="partySelect"></select>
+          <button type="button" class="blue" style="white-space:nowrap" onclick="addParty()">+ Add Party</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="productInput">Product Name</label>
+        <div class="row-inline">
+          <input id="productInput" list="productList" placeholder="e.g. Saad Offal / Beef Boneless" />
+          <datalist id="productList"></datalist>
+          <button type="button" class="gray" style="white-space:nowrap" onclick="saveProductPreset()">+ Save Product</button>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="field">
+          <label for="cartonsInput">Cartons</label>
+          <input type="number" id="cartonsInput" min="0" step="any" placeholder="e.g. 24" />
+        </div>
+        <div class="field">
+          <label for="actionSelect">Action</label>
+          <select id="actionSelect">
+            <option value="IN">IN (+)</option>
+            <option value="OUT">OUT (-)</option>
+            <option value="OPEN">OPENING</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="locationSelect">Location (4 Freezers, 17 Chillers)</label>
+        <select id="locationSelect"></select>
+      </div>
+
+      <button type="button" class="green" style="width:100%;padding:13px;font-size:16px" onclick="saveEntry()">
+        Save Entry
+      </button>
+
+      <div class="top-actions" style="margin-top:10px">
+        <input id="voiceInput" placeholder="Voice/text note (optional)..." style="flex:1;min-width:200px" />
+        <button type="button" class="gray sm" onclick="startVoice()">Voice</button>
+        <button type="button" class="blue sm" onclick="parseVoiceAI()">Parse w/ API</button>
+      </div>
     </div>
 
-    <input id="voiceText" placeholder="Voice/text e.g. Al-Noor freezer 2 in 150kg out 40kg..." style="margin-bottom:10px;" />
-
-    <div class="grid head">
-      <div>Date</div>
-      <div>Party</div>
-      <div>Freezer / Item</div>
-      <div>Open</div>
-      <div>In +</div>
-      <div>Out -</div>
-      <div>Balance</div>
-      <div>By</div>
-      <div></div>
+    <div class="card">
+      <h3 style="margin:0 0 10px">Register Entries (Party &amp; Location Wise)</h3>
+      <div class="filters">
+        <select id="filterParty" onchange="renderTable()"><option value="">All Parties</option></select>
+        <select id="filterLocation" onchange="renderTable()"><option value="">All Freezers &amp; Chillers</option></select>
+        <input type="date" id="filterDate" onchange="renderTable()" />
+      </div>
+      <div class="meta-line" id="totalsBar">Total Net Cartons: 0</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Party</th>
+              <th>Product</th>
+              <th>Action</th>
+              <th>Cartons</th>
+              <th>Location</th>
+              <th>By</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="entriesBody"></tbody>
+        </table>
+      </div>
+      <textarea id="reportBox" placeholder="Summary report..." style="margin-top:10px"></textarea>
     </div>
-    <div id="rows"></div>
 
-    <div class="totals">
-      <div id="totalsText">Open: 0 | In: 0 | Out: 0 | Balance: 0 kg</div>
-      <textarea id="report" placeholder="Permanent register report..."></textarea>
-    </div>
-
-    <div class="team-box">
-      <strong>Team Register Setup (5 Members — Admin PIN required to rename or reset)</strong>
-      <div class="team-grid" id="teamInputs"></div>
-      <div class="btns" style="margin-bottom:0;">
-        <button type="button" id="saveTeamBtn" class="gray" onclick="saveTeamNames()">Save 5 Team Members</button>
-        <button type="button" id="resetBtn" class="del" onclick="resetAll()">Reset Register (Admin)</button>
+    <div class="card">
+      <h3 style="margin:0 0 8px">5 Team Members (Admin PIN Required to Edit)</h3>
+      <div class="team-grid" id="teamGrid"></div>
+      <div class="top-actions" style="margin-top:10px">
+        <button type="button" class="gray sm" id="saveTeamBtn" onclick="saveTeam()">Save 5 Members</button>
+        <button type="button" class="red sm" id="resetBtn" onclick="resetRegister()">Reset All (Admin)</button>
       </div>
     </div>
   </div>
@@ -99,312 +275,351 @@
     const GEMINI_API_KEY = "YOUR_API_KEY_HERE";
     const ADMIN_PIN = "Irfan@786";
 
-    const DATA_KEY = "freezer_permanent_register_v1";
-    const TEAM_KEY = "freezer_permanent_team_v1";
-    const ADMIN_UNLOCK_KEY = "freezer_admin_unlocked_v1";
+    const KEYS = {
+      entries: "inv_register_entries_v2",
+      parties: "inv_register_parties_v2",
+      products: "inv_register_products_v2",
+      team: "inv_register_team_v2",
+      drive: "inv_register_drive_v2",
+      adminUnlocked: "inv_register_admin_unlocked_v2"
+    };
 
-    let adminUnlocked = localStorage.getItem(ADMIN_UNLOCK_KEY) === "1";
+    const LOCATIONS = [
+      ...Array.from({ length: 4 }, (_, i) => `Freezer ${i + 1}`),
+      ...Array.from({ length: 17 }, (_, i) => `Chiller ${i + 1}`)
+    ];
 
-    let team = JSON.parse(localStorage.getItem(TEAM_KEY) || "null") || [
+    let adminUnlocked = localStorage.getItem(KEYS.adminUnlocked) === "1";
+    let team = JSON.parse(localStorage.getItem(KEYS.team) || "null") || [
       "Member 1", "Member 2", "Member 3", "Member 4", "Member 5"
     ];
+    let parties = JSON.parse(localStorage.getItem(KEYS.parties) || "null") || ["Taaze Meat"];
+    let products = JSON.parse(localStorage.getItem(KEYS.products) || "null") || ["Saad Offal"];
+    let entries = JSON.parse(localStorage.getItem(KEYS.entries) || "null") || [];
+    let driveConfig = JSON.parse(localStorage.getItem(KEYS.drive) || "null") || { url: "", hidden: false };
 
-    const todayStr = () => new Date().toISOString().slice(0, 10);
+    const today = () => new Date().toISOString().slice(0, 10);
 
-    let entries = JSON.parse(localStorage.getItem(DATA_KEY) || "null") || [
-      { id: crypto.randomUUID(), date: todayStr(), party: "Party A", item: "Freezer #1 - Beef", open: 500, inKg: 200, outKg: 50, by: "Admin (Irfan)" },
-      { id: crypto.randomUUID(), date: todayStr(), party: "Party B", item: "Freezer #2 - Mutton", open: 300, inKg: 100, outKg: 80, by: "Member 1" }
-    ];
-
-    function setAdminState(unlocked) {
-      adminUnlocked = unlocked;
-      localStorage.setItem(ADMIN_UNLOCK_KEY, unlocked ? "1" : "0");
+    function setAdminUnlocked(val) {
+      adminUnlocked = val;
+      localStorage.setItem(KEYS.adminUnlocked, val ? "1" : "0");
     }
 
     function isAdmin() {
       return adminUnlocked && document.getElementById("activeUser").value === "ADMIN";
     }
 
-    function toggleAdminPin() {
+    function toggleAdminLock() {
       if (adminUnlocked) {
-        setAdminState(false);
+        setAdminUnlocked(false);
         document.getElementById("activeUser").value = team[0];
         onUserChange();
         return;
       }
       const pin = prompt("Enter Admin PIN:");
       if (pin === ADMIN_PIN) {
-        setAdminState(true);
+        setAdminUnlocked(true);
         document.getElementById("activeUser").value = "ADMIN";
         onUserChange();
       } else if (pin !== null) {
-        alert("Wrong PIN.");
+        alert("Wrong Admin PIN.");
       }
     }
 
     function onUserChange() {
-      if (document.getElementById("activeUser").value === "ADMIN" && !adminUnlocked) {
+      const sel = document.getElementById("activeUser");
+      if (sel.value === "ADMIN" && !adminUnlocked) {
         const pin = prompt("Enter Admin PIN:");
         if (pin === ADMIN_PIN) {
-          setAdminState(true);
+          setAdminUnlocked(true);
         } else {
-          document.getElementById("activeUser").value = team[0];
+          sel.value = team[0];
           alert("Admin PIN required.");
         }
       }
       const admin = isAdmin();
-      const badge = document.getElementById("roleBadge");
-      badge.textContent = admin ? "ADMIN UNLOCKED" : "MEMBER (Entry Only)";
-      badge.className = "badge " + (admin ? "admin-badge" : "member-badge");
+      const pill = document.getElementById("rolePill");
+      pill.textContent = admin ? "ADMIN UNLOCKED" : "MEMBER";
+      pill.className = admin ? "pill" : "pill locked";
+      document.getElementById("lockBtn").textContent = adminUnlocked ? "Lock" : "Unlock Admin";
       document.getElementById("saveTeamBtn").disabled = !admin;
       document.getElementById("resetBtn").disabled = !admin;
-      renderRows();
+      renderTable();
     }
 
-    function esc(s) {
-      return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
-    }
-
-    function syncUserSelect() {
-      const sel = document.getElementById("activeUser");
-      const cur = sel.value;
-      sel.innerHTML = `<option value="ADMIN">Admin (Irfan) — Full Control</option>` +
-        team.map((n, i) => `<option value="${esc(n)}">${esc(n)} (Member ${i + 1})</option>`).join("");
-      sel.value = adminUnlocked ? "ADMIN" : (team.includes(cur) ? cur : team[0]);
-      onUserChange();
+    function populateStaticSelects() {
+      const locSel = document.getElementById("locationSelect");
+      const fLoc = document.getElementById("filterLocation");
+      locSel.innerHTML = LOCATIONS.map(l => `<option value="${l}">${l}</option>`).join("");
+      fLoc.innerHTML = `<option value="">All Freezers &amp; Chillers</option>` +
+        LOCATIONS.map(l => `<option value="${l}">${l}</option>`).join("");
+      document.getElementById("entryDate").value = today();
     }
 
     function renderTeamInputs() {
-      document.getElementById("teamInputs").innerHTML = team.map((name, i) => `
-        <div class="member-card">
+      document.getElementById("teamGrid").innerHTML = team.map((name, i) => `
+        <div>
           <label>Member ${i + 1}</label>
           <input id="tm_${i}" value="${esc(name)}" />
         </div>
       `).join("");
+
+      const userSel = document.getElementById("activeUser");
+      const prev = userSel.value;
+      userSel.innerHTML = `<option value="ADMIN">Admin (Irfan)</option>` +
+        team.map((n, i) => `<option value="${esc(n)}">${esc(n)} (M${i + 1})</option>`).join("");
+      userSel.value = adminUnlocked ? "ADMIN" : (team.includes(prev) ? prev : team[0]);
+      onUserChange();
     }
 
-    function saveTeamNames() {
+    function saveTeam() {
       if (!isAdmin()) return alert("Admin PIN unlock karo pehle.");
-      team = team.map((_, i) => (document.getElementById(`tm_${i}`).value.trim() || `Member ${i + 1}`));
-      localStorage.setItem(TEAM_KEY, JSON.stringify(team));
-      syncUserSelect();
-      markSaved("Team Updated");
+      team = team.map((_, i) => document.getElementById(`tm_${i}`).value.trim() || `Member ${i + 1}`);
+      localStorage.setItem(KEYS.team, JSON.stringify(team));
+      renderTeamInputs();
     }
 
-    function markSaved(msg = "Saved Permanently") {
-      localStorage.setItem(DATA_KEY, JSON.stringify(entries));
-      document.getElementById("saveStatus").textContent = `${msg} (${new Date().toLocaleTimeString()})`;
-    }
-
-    function refreshPartyFilter() {
-      const filter = document.getElementById("filterParty");
-      const prev = filter.value;
-      const parties = [...new Set(entries.map(e => (e.party || "").trim()).filter(Boolean))];
-      filter.innerHTML = `<option value="">All Parties</option>` +
+    function renderParties() {
+      const sel = document.getElementById("partySelect");
+      const fSel = document.getElementById("filterParty");
+      const prev = sel.value;
+      const fPrev = fSel.value;
+      sel.innerHTML = parties.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join("");
+      fSel.innerHTML = `<option value="">All Parties</option>` +
         parties.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join("");
-      if (parties.includes(prev)) filter.value = prev;
+      if (parties.includes(prev)) sel.value = prev;
+      if (parties.includes(fPrev)) fSel.value = fPrev;
     }
 
-    function clearFilters() {
-      document.getElementById("filterDate").value = "";
-      document.getElementById("filterParty").value = "";
-      renderRows();
+    function addParty() {
+      const name = prompt("New Party Name enter karo:");
+      if (!name || !name.trim()) return;
+      const clean = name.trim();
+      if (!parties.includes(clean)) {
+        parties.push(clean);
+        localStorage.setItem(KEYS.parties, JSON.stringify(parties));
+      }
+      renderParties();
+      document.getElementById("partySelect").value = clean;
     }
 
-    function renderRows() {
-      refreshPartyFilter();
-      const fDate = document.getElementById("filterDate").value;
-      const fParty = document.getElementById("filterParty").value;
-      const admin = isAdmin();
-      const rowsEl = document.getElementById("rows");
-      rowsEl.innerHTML = "";
-
-      let tOpen = 0, tIn = 0, tOut = 0, tBal = 0;
-
-      entries.forEach((row, idx) => {
-        const bal = Number(row.open || 0) + Number(row.inKg || 0) - Number(row.outKg || 0);
-        if ((!fDate || row.date === fDate) && (!fParty || row.party === fParty)) {
-          tOpen += Number(row.open || 0);
-          tIn += Number(row.inKg || 0);
-          tOut += Number(row.outKg || 0);
-          tBal += bal;
-
-          const div = document.createElement("div");
-          div.className = "grid";
-          div.innerHTML = `
-            <input type="date" value="${esc(row.date || todayStr())}" ${admin ? "" : "readonly"} onchange="updateField(${idx}, 'date', this.value)" />
-            <input value="${esc(row.party)}" placeholder="Party" onchange="updateField(${idx}, 'party', this.value)" />
-            <input value="${esc(row.item)}" placeholder="Freezer/Item" onchange="updateField(${idx}, 'item', this.value)" />
-            <input type="number" value="${row.open}" ${admin ? "" : "readonly"} onchange="updateField(${idx}, 'open', Number(this.value||0))" />
-            <input type="number" value="${row.inKg}" onchange="updateField(${idx}, 'inKg', Number(this.value||0))" />
-            <input type="number" value="${row.outKg}" onchange="updateField(${idx}, 'outKg', Number(this.value||0))" />
-            <input readonly value="${bal.toFixed(1)}" />
-            <input readonly value="${esc(row.by || "")}" />
-            ${admin ? `<button type="button" class="del" onclick="deleteRow(${idx})">X</button>` : `<div></div>`}
-          `;
-          rowsEl.appendChild(div);
-        }
-      });
-
-      document.getElementById("totalsText").textContent =
-        `Open: ${tOpen.toFixed(1)} kg | In: ${tIn.toFixed(1)} kg | Out: ${tOut.toFixed(1)} kg | Balance: ${tBal.toFixed(1)} kg`;
-      localStorage.setItem(DATA_KEY, JSON.stringify(entries));
+    function renderProducts() {
+      document.getElementById("productList").innerHTML =
+        products.map(p => `<option value="${esc(p)}"></option>`).join("");
     }
 
-    function updateField(idx, key, val) {
-      const actor = isAdmin() ? "Admin (Irfan)" : document.getElementById("activeUser").value;
-      entries[idx][key] = val;
-      entries[idx].by = actor;
-      markSaved("Register Updated");
-      renderRows();
+    function saveProductPreset() {
+      const val = document.getElementById("productInput").value.trim();
+      if (!val) return alert("Product name likho pehle.");
+      if (!products.includes(val)) {
+        products.push(val);
+        localStorage.setItem(KEYS.products, JSON.stringify(products));
+        renderProducts();
+      }
+      alert("Product saved.");
     }
 
-    function addRow(preset = null) {
-      const actor = isAdmin() ? "Admin (Irfan)" : document.getElementById("activeUser").value;
-      entries.push(preset || {
+    function saveEntry() {
+      const party = document.getElementById("partySelect").value;
+      const product = document.getElementById("productInput").value.trim() || "General";
+      const cartons = Number(document.getElementById("cartonsInput").value || 0);
+      const action = document.getElementById("actionSelect").value;
+      const location = document.getElementById("locationSelect").value;
+      const date = document.getElementById("entryDate").value || today();
+      if (!cartons) return alert("Cartons quantity enter karo.");
+
+      if (!products.includes(product)) {
+        products.push(product);
+        localStorage.setItem(KEYS.products, JSON.stringify(products));
+        renderProducts();
+      }
+
+      const by = isAdmin() ? "Admin (Irfan)" : document.getElementById("activeUser").value;
+      entries.unshift({
         id: crypto.randomUUID(),
-        date: todayStr(),
-        party: "",
-        item: "Freezer #1",
-        open: 0,
-        inKg: 0,
-        outKg: 0,
-        by: actor
+        date, party, product, action, cartons, location, by
       });
-      markSaved("Entry Added");
-      renderRows();
+      localStorage.setItem(KEYS.entries, JSON.stringify(entries));
+      document.getElementById("cartonsInput").value = "";
+      renderTable();
+      buildReport();
     }
 
-    function deleteRow(idx) {
-      if (!isAdmin()) return alert("Sirf Admin delete kar sakta hai.");
-      entries.splice(idx, 1);
-      markSaved("Entry Deleted");
-      renderRows();
+    function deleteEntry(id) {
+      if (!isAdmin()) return alert("Sirf Admin entry delete kar sakta hai.");
+      entries = entries.filter(e => e.id !== id);
+      localStorage.setItem(KEYS.entries, JSON.stringify(entries));
+      renderTable();
     }
 
-    function resetAll() {
+    function resetRegister() {
       if (!isAdmin()) return alert("Sirf Admin reset kar sakta hai.");
-      if (!confirm("Pura freezer register clear karna hai? Pehle Backup JSON le lo.")) return;
+      if (!confirm("Pura inventory register clear karna hai?")) return;
       entries = [];
-      markSaved("Register Cleared");
-      renderRows();
+      localStorage.setItem(KEYS.entries, JSON.stringify(entries));
+      renderTable();
+    }
+
+    function renderTable() {
+      const fParty = document.getElementById("filterParty").value;
+      const fLoc = document.getElementById("filterLocation").value;
+      const fDate = document.getElementById("filterDate").value;
+      const admin = isAdmin();
+
+      const filtered = entries.filter(e =>
+        (!fParty || e.party === fParty) &&
+        (!fLoc || e.location === fLoc) &&
+        (!fDate || e.date === fDate)
+      );
+
+      let net = 0;
+      filtered.forEach(e => {
+        if (e.action === "OUT") net -= Number(e.cartons || 0);
+        else net += Number(e.cartons || 0);
+      });
+      document.getElementById("totalsBar").textContent =
+        `Entries: ${filtered.length} | Net Cartons: ${net}`;
+
+      document.getElementById("entriesBody").innerHTML = filtered.map(e => `
+        <tr>
+          <td>${esc(e.date)}</td>
+          <td>${esc(e.party)}</td>
+          <td>${esc(e.product)}</td>
+          <td>${e.action === "OUT" ? "OUT (-)" : e.action === "IN" ? "IN (+)" : "OPEN"}</td>
+          <td>${e.cartons}</td>
+          <td>${esc(e.location)}</td>
+          <td>${esc(e.by)}</td>
+          <td>${admin ? `<button type="button" class="red sm" onclick="deleteEntry('${e.id}')">X</button>` : ""}</td>
+        </tr>
+      `).join("");
     }
 
     function buildReport() {
-      const byParty = {};
+      const map = {};
       entries.forEach(e => {
-        const p = (e.party || "").trim() || "Unassigned Party";
-        const bal = Number(e.open || 0) + Number(e.inKg || 0) - Number(e.outKg || 0);
-        byParty[p] = (byParty[p] || 0) + bal;
+        const key = `${e.party} | ${e.location}`;
+        const delta = e.action === "OUT" ? -Number(e.cartons || 0) : Number(e.cartons || 0);
+        map[key] = (map[key] || 0) + delta;
       });
-      const lines = [`*Permanent Freezer Register* (${todayStr()})`, `------------------`];
-      let grand = 0;
-      Object.entries(byParty).forEach(([p, bal]) => {
-        grand += bal;
-        lines.push(`- ${p}: *${bal.toFixed(1)} kg*`);
-      });
-      lines.push(`------------------`, `Total Stock: *${grand.toFixed(1)} kg*`);
-      document.getElementById("report").value = lines.join("\n");
+      const lines = [`*INVENTORY STOCK REPORT* (${today()})`];
+      Object.entries(map).forEach(([k, v]) => lines.push(`- ${k}: *${v} cartons*`));
+      document.getElementById("reportBox").value = lines.join("\n");
+    }
+
+    function shareWhatsApp() {
+      buildReport();
+      window.open(`https://wa.me/?text=${encodeURIComponent(document.getElementById("reportBox").value)}`, "_blank");
     }
 
     function exportCSV() {
-      const header = ["Date,Party,FreezerItem,OpenKg,InKg,OutKg,BalanceKg,By"];
-      const body = entries.map(e => {
-        const bal = Number(e.open || 0) + Number(e.inKg || 0) - Number(e.outKg || 0);
-        return `"${e.date}","${(e.party||"").replace(/"/g,'""')}","${(e.item||"").replace(/"/g,'""')}",${e.open},${e.inKg},${e.outKg},${bal},"${e.by}"`;
-      });
-      const blob = new Blob([header.concat(body).join("\n")], { type: "text/csv;charset=utf-8;" });
+      const rows = ["Date,Party,Product,Action,Cartons,Location,By"].concat(
+        entries.map(e => `"${e.date}","${e.party}","${e.product}",${e.action},${e.cartons},"${e.location}","${e.by}"`)
+      );
+      const blob = new Blob([rows.join("\n")], { type: "text/csv" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = `freezer_register_${todayStr()}.csv`;
+      a.download = `inventory_stock_${today()}.csv`;
       a.click();
     }
 
     function exportBackupJSON() {
-      const payload = JSON.stringify({ team, entries, exportedAt: new Date().toISOString() }, null, 2);
-      const blob = new Blob([payload], { type: "application/json" });
+      const blob = new Blob([JSON.stringify({ team, parties, products, entries }, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = `freezer_backup_${todayStr()}.json`;
+      a.download = `inventory_backup_${today()}.json`;
       a.click();
     }
 
-    function restoreBackupJSON(event) {
-      const file = event.target.files[0];
+    function restoreBackupJSON(ev) {
+      const file = ev.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
+      const r = new FileReader();
+      r.onload = () => {
         try {
-          const data = JSON.parse(reader.result);
-          if (Array.isArray(data.team) && data.team.length === 5) {
-            team = data.team;
-            localStorage.setItem(TEAM_KEY, JSON.stringify(team));
-          }
-          if (Array.isArray(data.entries)) {
-            entries = data.entries;
-            markSaved("Backup Restored");
-          }
-          renderTeamInputs();
-          syncUserSelect();
-        } catch {
-          alert("Invalid backup JSON file.");
-        }
+          const d = JSON.parse(r.result);
+          if (Array.isArray(d.team) && d.team.length === 5) { team = d.team; localStorage.setItem(KEYS.team, JSON.stringify(team)); }
+          if (Array.isArray(d.parties)) { parties = d.parties; localStorage.setItem(KEYS.parties, JSON.stringify(parties)); }
+          if (Array.isArray(d.products)) { products = d.products; localStorage.setItem(KEYS.products, JSON.stringify(products)); }
+          if (Array.isArray(d.entries)) { entries = d.entries; localStorage.setItem(KEYS.entries, JSON.stringify(entries)); }
+          renderTeamInputs(); renderParties(); renderProducts(); renderTable();
+        } catch { alert("Invalid JSON file."); }
       };
-      reader.readAsText(file);
+      r.readAsText(file);
     }
 
-    function sendWhatsApp() {
-      buildReport();
-      const txt = encodeURIComponent(document.getElementById("report").value);
-      window.open(`https://wa.me/?text=${txt}`, "_blank");
+    function toggleDrivePanel() {
+      driveConfig.hidden = !driveConfig.hidden;
+      localStorage.setItem(KEYS.drive, JSON.stringify(driveConfig));
+      document.getElementById("drivePanel").style.display = driveConfig.hidden ? "none" : "block";
+    }
+
+    function saveDriveConfig() {
+      driveConfig.url = document.getElementById("driveUrl").value.trim();
+      localStorage.setItem(KEYS.drive, JSON.stringify(driveConfig));
+      document.getElementById("syncStatusText").textContent = driveConfig.url ? "Online | Drive: Connected" : "Local Only";
+    }
+
+    async function syncDrive(mode) {
+      const url = document.getElementById("driveUrl").value.trim() || driveConfig.url;
+      if (!url) return alert("Google Apps Script Web App URL daalo.");
+      try {
+        if (mode === "push") {
+          await fetch(url, { method: "POST", body: JSON.stringify({ team, parties, products, entries }) });
+          alert("Synced to Drive.");
+        } else {
+          const res = await fetch(url);
+          const d = await res.json();
+          if (Array.isArray(d.entries)) { entries = d.entries; localStorage.setItem(KEYS.entries, JSON.stringify(entries)); }
+          if (Array.isArray(d.parties)) { parties = d.parties; localStorage.setItem(KEYS.parties, JSON.stringify(parties)); }
+          if (Array.isArray(d.products)) { products = d.products; localStorage.setItem(KEYS.products, JSON.stringify(products)); }
+          renderParties(); renderProducts(); renderTable();
+          alert("Loaded from Drive.");
+        }
+      } catch { alert("Drive sync failed (check Web App URL & CORS)."); }
     }
 
     function startVoice() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) return alert("Chrome use karo.");
       const rec = new SR();
-      rec.lang = "en-US";
-      rec.onresult = e => document.getElementById("voiceText").value = e.results[0][0].transcript;
+      rec.onresult = e => document.getElementById("voiceInput").value = e.results[0][0].transcript;
       rec.start();
     }
 
     async function parseVoiceAI() {
-      const txt = document.getElementById("voiceText").value.trim();
-      if (!txt) return alert("Pehle text/voice daalo.");
-      if (!GEMINI_API_KEY || GEMINI_API_KEY === "YOUR_API_KEY_HERE") {
-        return alert("GEMINI_API_KEY apni key se badlo.");
-      }
-      const prompt = `Extract JSON array of {party, item, open, inKg, outKg} from: "${txt}". Return ONLY JSON.`;
+      const text = document.getElementById("voiceInput").value.trim();
+      if (!text) return alert("Voice/text likho.");
+      if (!GEMINI_API_KEY || GEMINI_API_KEY === "YOUR_API_KEY_HERE") return alert("GEMINI_API_KEY change karo.");
+      const prompt = `Extract JSON {party, product, cartons, action, location} from "${text}". Locations: ${LOCATIONS.join(", ")}. Action: IN or OUT. JSON only.`;
       const res = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-        }
+        { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }) }
       );
-      const json = await res.json();
-      const raw = (json?.candidates?.[0]?.content?.parts?.[0]?.text || "").replace(/```json|```/g, "").trim();
+      const data = await res.json();
+      const raw = (data?.candidates?.[0]?.content?.parts?.[0]?.text || "").replace(/```json|```/g, "").trim();
       try {
-        const list = JSON.parse(raw);
-        const actor = isAdmin() ? "Admin (Irfan)" : document.getElementById("activeUser").value;
-        list.forEach(item => addRow({
-          id: crypto.randomUUID(),
-          date: todayStr(),
-          party: item.party || "Party",
-          item: item.item || "Freezer",
-          open: Number(item.open || 0),
-          inKg: Number(item.inKg || 0),
-          outKg: Number(item.outKg || 0),
-          by: actor
-        }));
-      } catch {
-        alert("JSON parse nahi hua:\n" + raw);
-      }
+        const obj = JSON.parse(raw);
+        if (obj.party && !parties.includes(obj.party)) { parties.push(obj.party); localStorage.setItem(KEYS.parties, JSON.stringify(parties)); renderParties(); }
+        if (obj.party) document.getElementById("partySelect").value = obj.party;
+        if (obj.product) document.getElementById("productInput").value = obj.product;
+        if (obj.cartons) document.getElementById("cartonsInput").value = obj.cartons;
+        if (obj.action) document.getElementById("actionSelect").value = obj.action;
+        if (obj.location && LOCATIONS.includes(obj.location)) document.getElementById("locationSelect").value = obj.location;
+      } catch { alert("Parse nahi hua:\n" + raw); }
     }
 
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    document.getElementById("driveUrl").value = driveConfig.url || "";
+    document.getElementById("drivePanel").style.display = driveConfig.hidden ? "none" : "block";
+    populateStaticSelects();
+    renderParties();
+    renderProducts();
     renderTeamInputs();
-    syncUserSelect();
+    renderTable();
+    buildReport();
   </script>
 </body>
 </html>
